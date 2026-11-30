@@ -155,7 +155,7 @@
                             @forelse($myRequests as $req)
                             <tr>
                                 <td class="font-weight-bold"><a href="{{ route('stock.requests.show', $req->id) }}">{{ $req->request_number }}</a></td>
-                                <td>{{ $req->date->format('d/m/Y') }}</td>
+                                <td>{{ ($req->requested_date ?? $req->date ?? $req->created_at)?->format('d/m/Y') ?? '-' }}</td>
                                 <td>{{ $req->lines->count() }} jenis barang</td>
                                 <td>
                                     <span class="badge badge-{{ $req->status === 'Disetujui' ? 'success' : ($req->status === 'Diajukan' ? 'warning' : 'info') }}">
@@ -314,7 +314,7 @@
                             <tr>
                                 <td class="font-weight-bold"><a href="{{ route('stock.inbounds.show', $inb->id) }}">{{ $inb->document_number }}</a></td>
                                 <td>{{ $inb->supplier->name ?? '-' }}</td>
-                                <td>{{ $inb->date->format('d/m/Y') }}</td>
+                                <td>{{ $inb->date?->format('d/m/Y') ?? '-' }}</td>
                                 <td class="text-right font-weight-bold">Rp {{ number_format($inb->total_amount, 0, ',', '.') }}</td>
                             </tr>
                             @empty

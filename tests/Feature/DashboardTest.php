@@ -37,10 +37,19 @@ class DashboardTest extends TestCase
             'is_active' => true,
         ]);
 
+        \App\Models\ItemRequest::create([
+            'request_number' => 'REQ-TEST-001',
+            'user_id' => $staff->id,
+            'purpose' => 'Kebutuhan kantor',
+            'requested_date' => now()->toDateString(),
+            'status' => 'pending',
+        ]);
+
         $response = $this->actingAs($staff)->get(route('dashboard'));
 
         $response->assertStatus(200);
         $response->assertSee('Aksi Cepat Staf Operasional');
+        $response->assertSee('REQ-TEST-001');
     }
 
     public function test_technician_can_access_dashboard(): void

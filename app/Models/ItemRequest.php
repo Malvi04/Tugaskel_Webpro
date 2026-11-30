@@ -58,6 +58,11 @@ class ItemRequest extends Model
         return $this->hasOne(Outbound::class);
     }
 
+    public function getDateAttribute()
+    {
+        return $this->requested_date ?? $this->created_at;
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
