@@ -47,6 +47,11 @@ class AssetLoan extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function borrower(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);

@@ -36,4 +36,9 @@ class MaintenancePart extends Model
     {
         return $this->belongsTo(Item::class);
     }
+
+    public function getTotalPriceAttribute()
+    {
+        return $this->subtotal;
+    }
 }

@@ -39,6 +39,11 @@ class DamageReport extends Model
         return $this->belongsTo(User::class, 'reported_by');
     }
 
+    public function reportedBy(): BelongsTo
+    {
+        return $this->reporter();
+    }
+
     public function maintenanceTicket(): HasOne
     {
         return $this->hasOne(MaintenanceTicket::class);

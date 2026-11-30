@@ -73,4 +73,9 @@ class MaintenanceTicket extends Model
             default => 'badge-secondary',
         };
     }
+
+    public function getCostAttribute()
+    {
+        return $this->total_cost;
+    }
 }

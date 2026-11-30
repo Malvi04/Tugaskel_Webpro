@@ -51,7 +51,7 @@ class DashboardController extends Controller
             ? ItemRequest::where('user_id', $user->id)->latest()->take(5)->get()
             : collect();
         $myLoans = $user->isStaff()
-            ? AssetLoan::with('asset')->where('borrower_id', $user->id)->whereIn('status', ['Diajukan', 'Disetujui', 'Dipinjam'])->latest()->take(5)->get()
+            ? AssetLoan::with('asset')->where('user_id', $user->id)->whereIn('status', ['Diajukan', 'Disetujui', 'Dipinjam'])->latest()->take(5)->get()
             : collect();
 
         // 5. Chart Data: Asset Status Distribution
