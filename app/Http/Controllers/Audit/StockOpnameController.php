@@ -48,7 +48,7 @@ class StockOpnameController extends Controller
     public function create(): View
     {
         $locations = Location::orderBy('name')->get();
-        $categories = Category::where('type', 'item')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $opnameNumber = DocumentNumberService::generate('SOP');
 
         return view('audit.stock_opnames.create', compact('locations', 'categories', 'opnameNumber'));
@@ -185,6 +185,7 @@ class StockOpnameController extends Controller
     {
         $stockOpname->load(['lines.item.unit', 'lines.item.location', 'location', 'category', 'creator', 'approver']);
         $pdf = Pdf::loadView('audit.stock_opnames.pdf', compact('stockOpname'));
-        return $pdf->download("HasilSO-{$stockOpname->opname_number}.pdf");
+        $safeNumber = str_replace(['/', '\\'], '-', $stockOpname->opname_number);
+        return $pdf->download("HasilSO-{$safeNumber}.pdf");
     }
 }

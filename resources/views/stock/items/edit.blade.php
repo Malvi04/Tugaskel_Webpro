@@ -96,8 +96,14 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label for="price">Harga Satuan Terakhir (Rp)</label>
-                                <input type="number" step="0.01" name="price" id="price" class="form-control @error('price') is-invalid @enderror" value="{{ old('price', $item->price) }}" min="0">
-                                @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="price" class="form-control currency-input @error('price') is-invalid @enderror" data-currency-target="price_value" value="{{ old('price', $item->price) }}" placeholder="0">
+                                    <input type="hidden" name="price" id="price_value" value="{{ old('price', $item->price) }}">
+                                    @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                             </div>
                         </div>
                     </div>

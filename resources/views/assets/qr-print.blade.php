@@ -100,7 +100,7 @@
         .brand-tag {
             font-size: 9px;
             font-weight: 700;
-            color: #1e3c72;
+            color: #10528b;
             letter-spacing: 0.5px;
             text-transform: uppercase;
         }
@@ -145,7 +145,7 @@
 
     <div class="no-print">
         <div>
-            <h3 style="margin: 0; color: #1e3c72;">Cetak Label QR Identitas Aset</h3>
+            <h3 style="margin: 0; color: #10528b;">Cetak Label QR Identitas Aset</h3>
             <p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">
                 Menampilkan {{ $assets->count() }} label aset siap cetak.
             </p>

@@ -83,6 +83,7 @@ class InboundController extends Controller
     {
         $inbound->load(['supplier', 'user', 'items.item.unit', 'items.location']);
         $pdf = Pdf::loadView('stock.inbounds.pdf', compact('inbound'));
-        return $pdf->download("Inbound-{$inbound->document_number}.pdf");
+        $safeNumber = str_replace(['/', '\\'], '-', $inbound->document_number);
+        return $pdf->download("Inbound-{$safeNumber}.pdf");
     }
 }

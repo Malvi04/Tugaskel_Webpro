@@ -1,0 +1,82 @@
+@startuml Timing_Peminjaman_Aset
+title Timing Diagram - Peminjaman Aset
+
+robust "Peminjam" as P
+robust "Admin Gudang" as A
+robust "AssetLoan.status" as L
+robust "Asset.status" as S
+concise "HandoverDocument" as H
+
+@0
+P is Mengajukan
+A is Idle
+L is Diajukan
+S is Tersedia
+H is {-}
+
+@1
+P is Menunggu
+A is Menyetujui
+L is Disetujui
+
+@2
+P is MenerimaAset
+A is SerahTerima
+L is Dipinjam
+S is Dipinjam
+H is "BA loan"
+
+@3
+H is {-}
+A is Idle
+
+@6
+P is Mengembalikan
+A is Verifikasi
+
+@7
+P is Selesai
+A is Idle
+L is Dikembalikan
+S is Tersedia
+H is "BA return"
+
+@8
+H is {-}
+
+P@0 -> A@0 : requestLoan()
+A@1 -> P@1 : notifikasi Disetujui
+A@2 -> L@2 : handoverLoan()
+A@7 -> L@7 : returnLoan()
+
+highlight 2 to 6 #LightYellow : Masa pinjam (<= expected_return_date)
+@enduml
+
+@startuml Timing_Perbaikan_Aset
+title Timing Diagram - Perbaikan Aset
+
+robust "DamageReport" as DR
+robust "MaintenanceTicket" as MT
+robust "Asset.status" as AS
+concise "Stok Suku Cadang" as ST
+
+@0
+DR is Dilaporkan
+MT is Dilaporkan
+AS is Rusak
+ST is "10"
+
+@1
+DR is Diproses
+MT is Diagnosa
+
+@2
+MT is DalamPerbaikan
+AS is DalamPerbaikan
+ST is "8"
+
+@3
+DR is Selesai
+MT is Selesai
+AS is Tersedia
+@enduml

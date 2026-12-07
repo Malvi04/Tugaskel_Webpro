@@ -60,7 +60,7 @@
                             <label>Kategori</label>
                             <select name="category_id" class="form-control" id="stock-category">
                                 <option value="">Semua Kategori</option>
-                                @foreach($categories->where('type', 'item') as $c)
+                                @foreach($categories as $c)
                                 <option value="{{ $c->id }}">{{ $c->name }}</option>
                                 @endforeach
                             </select>
@@ -228,7 +228,7 @@
                             <label>Kategori</label>
                             <select name="category_id" class="form-control" id="asset-category">
                                 <option value="">Semua Kategori</option>
-                                @foreach($categories->where('type', 'asset') as $ac)
+                                @foreach($categories as $ac)
                                 <option value="{{ $ac->id }}">{{ $ac->name }}</option>
                                 @endforeach
                             </select>

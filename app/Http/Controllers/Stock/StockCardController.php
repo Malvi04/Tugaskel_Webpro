@@ -61,6 +61,7 @@ class StockCardController extends Controller
         $endDate = $request->end_date;
 
         $pdf = Pdf::loadView('stock.card.pdf', compact('selectedItem', 'movements', 'startDate', 'endDate'));
-        return $pdf->download("KartuStok-{$selectedItem->code}.pdf");
+        $safeCode = str_replace(['/', '\\'], '-', $selectedItem->code);
+        return $pdf->download("KartuStok-{$safeCode}.pdf");
     }
 }

@@ -7,7 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Beranda') - SITOK</title>
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('app-assets/images/ico/favicon.ico') }}">
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
     <!-- BEGIN: Vendor CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/vendors.min.css') }}">
@@ -15,24 +18,22 @@
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap-extended.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/colors.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/components.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap-extended.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/colors.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/components.min.css') }}">
     <!-- END: Theme CSS-->
 
     <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-menu.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/colors/palette-gradient.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-menu-modern.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-overlay-menu.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/colors/palette-gradient.min.css') }}">
     <!-- END: Page CSS-->
 
     <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('custom-assets/css/style.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('custom-assets/css/glassmorphism.css') }}?v={{ filemtime(public_path('custom-assets/css/glassmorphism.css')) }}">
     <!-- END: Custom CSS-->
-
-    <!-- Chart.js and HTML5-QRCode -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <style>
         .card {
@@ -83,7 +84,14 @@
     </style>
     @stack('styles')
 </head>
-<body class="vertical-layout vertical-menu 2-columns fixed-navbar" data-open="click" data-menu="vertical-menu" data-col="2-columns">
+<body class="vertical-layout vertical-menu-modern 2-columns menu-expanded fixed-navbar" data-open="click" data-menu="vertical-menu-modern" data-col="2-columns">
+
+    <!-- Ambient Glassmorphism Orbs -->
+    <div class="glass-ambient-orbs">
+        <div class="glass-orb glass-orb-1"></div>
+        <div class="glass-orb glass-orb-2"></div>
+        <div class="glass-orb glass-orb-3"></div>
+    </div>
 
     <!-- Header Navbar -->
     @include('layouts.partials.navbar')
@@ -95,19 +103,23 @@
     <div class="app-content content">
         <div class="content-overlay"></div>
         <div class="content-wrapper">
-            <div class="content-header row mb-1">
-                <div class="content-header-left col-md-6 col-12 mb-2">
-                    <h3 class="content-header-title mb-0 font-weight-bold">@yield('page_title', 'Dashboard')</h3>
-                    <div class="row breadcrumbs-top">
-                        <div class="breadcrumb-wrapper col-12">
-                            <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
-                                @yield('breadcrumb')
-                            </ol>
+            <div class="content-header row mb-2">
+                <div class="content-header-left col-md-7 col-12 mb-1">
+                    <h2 class="content-header-title mb-0 font-weight-bold" style="letter-spacing: -0.02em;">@yield('page_title', 'Dashboard')</h2>
+                    @hasSection('page_subtitle')
+                        <p class="text-muted mb-0 font-small-3 mt-25">@yield('page_subtitle')</p>
+                    @else
+                        <div class="row breadcrumbs-top mt-25">
+                            <div class="breadcrumb-wrapper col-12">
+                                <ol class="breadcrumb font-small-2 p-0 mb-0 bg-transparent">
+                                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
+                                    @yield('breadcrumb')
+                                </ol>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
-                <div class="content-header-right col-md-6 col-12 text-md-right">
+                <div class="content-header-right col-md-5 col-12 text-md-right align-self-center">
                     @yield('page_actions')
                 </div>
             </div>
@@ -176,6 +188,144 @@
 
     <script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
     <script src="{{ asset('app-assets/js/core/app.js') }}"></script>
+
+    <script>
+        $(document).on('show.bs.modal', '.modal', function () {
+            if (this.parentNode !== document.body) {
+                document.body.appendChild(this);
+            }
+        });
+
+        // Global Indonesian Currency (Rp) Input Formatter
+        (function () {
+            function parseIndonesianToRaw(formattedStr) {
+                if (!formattedStr) return '';
+                const withoutDots = String(formattedStr).replace(/\./g, '');
+                const cleaned = withoutDots.replace(/[^\d,]/g, '');
+                if (cleaned === '') return '';
+
+                const commaIdx = cleaned.indexOf(',');
+                let intPart = commaIdx >= 0 ? cleaned.slice(0, commaIdx) : cleaned;
+                let decPart = commaIdx >= 0 ? cleaned.slice(commaIdx + 1).replace(/,/g, '').slice(0, 2) : null;
+
+                intPart = intPart.replace(/^0+(?=\d)/, '');
+                if (intPart === '' && decPart !== null) intPart = '0';
+
+                if (decPart !== null && decPart !== '') {
+                    return `${intPart}.${decPart}`;
+                }
+                return intPart;
+            }
+
+            function formatIndonesianInput(str, preserveTrailingComma = false) {
+                if (str === null || str === undefined) return '';
+                const cleaned = String(str).replace(/[^\d,]/g, '');
+                if (cleaned === '') return '';
+
+                const commaIdx = cleaned.indexOf(',');
+                let intPart = commaIdx >= 0 ? cleaned.slice(0, commaIdx) : cleaned;
+                let decPart = commaIdx >= 0 ? cleaned.slice(commaIdx + 1).replace(/,/g, '').slice(0, 2) : null;
+
+                intPart = intPart.replace(/^0+(?=\d)/, '');
+                if (intPart === '' && commaIdx >= 0) intPart = '0';
+                if (intPart === '') intPart = '0';
+
+                const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                if (commaIdx >= 0 && (preserveTrailingComma || (decPart && decPart.length > 0))) {
+                    return `${formattedInt},${decPart || ''}`;
+                }
+                return formattedInt;
+            }
+
+            function initialNumericToIndonesian(val) {
+                if (val === null || val === undefined) return '';
+                const raw = String(val).trim();
+                if (raw === '') return '';
+
+                if (/^\d+(\.\d+)?$/.test(raw)) {
+                    let [intPart, decPart] = raw.split('.');
+                    intPart = intPart.replace(/^0+(?=\d)/, '') || '0';
+                    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    if (decPart !== undefined) {
+                        decPart = decPart.replace(/0+$/, '').slice(0, 2);
+                        if (decPart.length > 0) {
+                            return `${formattedInt},${decPart}`;
+                        }
+                    }
+                    return formattedInt;
+                }
+
+                return formatIndonesianInput(raw, false);
+            }
+
+            function getHiddenTarget(el) {
+                const targetId = el.getAttribute('data-currency-target');
+                if (targetId) {
+                    return document.getElementById(targetId);
+                }
+                const group = el.closest('.input-group');
+                if (group) {
+                    return group.querySelector('input[type="hidden"]');
+                }
+                return null;
+            }
+
+            function syncCurrencyInput(el, isUserInput = false) {
+                const oldVal = el.value;
+                const oldCursor = el.selectionStart;
+
+                const hasComma = isUserInput ? oldVal.includes(',') : false;
+                const formatted = isUserInput
+                    ? formatIndonesianInput(oldVal, hasComma)
+                    : initialNumericToIndonesian(oldVal);
+                const rawNumeric = parseIndonesianToRaw(formatted);
+
+                if (el.value !== formatted) {
+                    el.value = formatted;
+                    if (isUserInput && typeof oldCursor === 'number') {
+                        const tokensBefore = oldVal.slice(0, oldCursor).replace(/[^\d,]/g, '').length;
+                        let newCursor = 0;
+                        let seen = 0;
+                        while (newCursor < formatted.length && seen < tokensBefore) {
+                            if (/[\d,]/.test(formatted[newCursor])) {
+                                seen++;
+                            }
+                            newCursor++;
+                        }
+                        el.setSelectionRange(newCursor, newCursor);
+                    }
+                }
+
+                const hidden = getHiddenTarget(el);
+                if (hidden) {
+                    hidden.value = rawNumeric;
+                }
+            }
+
+            window.initCurrencyInputs = function (root = document) {
+                root.querySelectorAll('.currency-input').forEach(el => {
+                    syncCurrencyInput(el, false);
+                });
+            };
+
+            window.setCurrencyInputValue = function (el, value) {
+                if (!el) return;
+                el.value = value !== null && value !== undefined ? String(value) : '';
+                syncCurrencyInput(el, false);
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                window.initCurrencyInputs(document);
+            });
+
+            // Capture phase so hidden input is updated before inline oninput handlers run
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.classList && e.target.classList.contains('currency-input')) {
+                    syncCurrencyInput(e.target, true);
+                }
+            }, true);
+        })();
+    </script>
 
     @stack('scripts')
 </body>

@@ -70,11 +70,8 @@
                                     </td>
                                     <td>{{ $cat->description ?? '-' }}</td>
                                     <td>
-                                        @if($cat->type === 'item')
-                                            <span class="badge badge-light">{{ $cat->items_count }} Item</span>
-                                        @else
-                                            <span class="badge badge-light">{{ $cat->assets_count }} Aset</span>
-                                        @endif
+                                        <span class="badge badge-info">{{ $cat->items_count }} Item</span>
+                                        <span class="badge badge-secondary">{{ $cat->assets_count }} Aset</span>
                                     </td>
                                     <td class="text-right">
                                         <button type="button" class="btn btn-sm btn-outline-info" data-toggle="modal" data-target="#modalEditCat{{ $cat->id }}">

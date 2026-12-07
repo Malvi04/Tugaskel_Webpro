@@ -57,6 +57,7 @@ class HandoverController extends Controller
         }
 
         $pdf = Pdf::loadView('assets.handovers.pdf', compact('handover', 'reference'));
-        return $pdf->download("BeritaAcara-{$handover->document_number}.pdf");
+        $safeNumber = str_replace(['/', '\\'], '-', $handover->document_number);
+        return $pdf->download("BeritaAcara-{$safeNumber}.pdf");
     }
 }

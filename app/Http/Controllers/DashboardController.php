@@ -28,7 +28,7 @@ class DashboardController extends Controller
 
         // 1. Admin Gudang & Owner Metrics
         $totalItemsCount = Item::count();
-        $totalStockValue = Item::all()->sum(fn($i) => (float)$i->current_stock * (float)$i->price);
+        $totalStockValue = (float) Item::sum(DB::raw('current_stock * price'));
         $totalAssetsCount = Asset::where('status', '!=', 'Dihapuskan')->count();
         $totalAssetValue = Asset::where('status', '!=', 'Dihapuskan')->sum('acquisition_value');
         $activeLoansCount = AssetLoan::where('status', 'Dipinjam')->count();
@@ -71,15 +71,28 @@ class DashboardController extends Controller
         $inboundData = [];
         $outboundData = [];
 
+        $startDate = now()->subMonths(5)->startOfMonth()->toDateString();
+        $endDate = now()->endOfMonth()->toDateString();
+        $monthExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', date)"
+            : "DATE_FORMAT(date, '%Y-%m')";
+
+        $inboundCounts = Inbound::selectRaw("{$monthExpr} as ym, COUNT(*) as total")
+            ->whereBetween('date', [$startDate, $endDate])
+            ->groupBy('ym')
+            ->pluck('total', 'ym');
+
+        $outboundCounts = Outbound::selectRaw("{$monthExpr} as ym, COUNT(*) as total")
+            ->whereBetween('date', [$startDate, $endDate])
+            ->groupBy('ym')
+            ->pluck('total', 'ym');
+
         for ($i = 5; $i >= 0; $i--) {
             $date = now()->subMonths($i);
+            $ym = $date->format('Y-m');
             $months[] = $date->translatedFormat('M Y');
-
-            $startOfMonth = $date->copy()->startOfMonth()->toDateString();
-            $endOfMonth = $date->copy()->endOfMonth()->toDateString();
-
-            $inboundData[] = Inbound::whereBetween('date', [$startOfMonth, $endOfMonth])->count();
-            $outboundData[] = Outbound::whereBetween('date', [$startOfMonth, $endOfMonth])->count();
+            $inboundData[] = (int) ($inboundCounts[$ym] ?? 0);
+            $outboundData[] = (int) ($outboundCounts[$ym] ?? 0);
         }
 
         // 7. Recent Activities

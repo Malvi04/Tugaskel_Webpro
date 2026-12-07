@@ -151,7 +151,13 @@
                 </div>
             </td>
             <td>
-                <input type="number" step="0.01" min="0" name="items[${rowIndex}][unit_price]" class="form-control input-price text-right" value="0" oninput="calculateSubtotal(${rowIndex})">
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text font-small-2">Rp</span>
+                    </div>
+                    <input type="text" inputmode="decimal" class="form-control currency-input input-price-display text-right" value="0" placeholder="0" oninput="calculateSubtotal(${rowIndex})">
+                    <input type="hidden" name="items[${rowIndex}][unit_price]" class="input-price" value="0">
+                </div>
             </td>
             <td>
                 <select name="items[${rowIndex}][location_id]" class="form-control select-location" id="loc-${rowIndex}">
@@ -169,6 +175,7 @@
         `;
 
         document.getElementById('itemsBody').appendChild(tr);
+        window.initCurrencyInputs(tr);
         rowIndex++;
         calculateGrandTotal();
     }
@@ -180,7 +187,7 @@
         const defaultLoc = selectedOpt.getAttribute('data-location') || '';
 
         const row = document.getElementById(`row-${idx}`);
-        row.querySelector('.input-price').value = defaultPrice;
+        window.setCurrencyInputValue(row.querySelector('.input-price-display'), defaultPrice);
         document.getElementById(`unit-${idx}`).textContent = unitName;
 
         if (defaultLoc) {

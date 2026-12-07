@@ -8,7 +8,7 @@
 @endsection
 
 @section('page_actions')
-<form action="{{ route('notifications.mark-all-read') }}" method="POST" class="d-inline">
+<form action="{{ route('notifications.read-all') }}" method="POST" class="d-inline">
     @csrf
     <button type="submit" class="btn btn-outline-primary">
         <i class="feather icon-check-square mr-50"></i> Tandai Semua Sudah Dibaca

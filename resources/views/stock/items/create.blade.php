@@ -91,9 +91,15 @@
                         <div class="col-md-6 col-12">
                             <div class="form-group">
                                 <label for="price">Estimasi Harga Beli / Satuan (Rp)</label>
-                                <input type="number" step="0.01" name="price" id="price" class="form-control @error('price') is-invalid @enderror" value="{{ old('price', 0) }}" min="0">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="price" class="form-control currency-input @error('price') is-invalid @enderror" data-currency-target="price_value" value="{{ old('price', 0) }}" placeholder="0">
+                                    <input type="hidden" name="price" id="price_value" value="{{ old('price', 0) }}">
+                                    @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                                 <small class="text-muted">Akan otomatis diperbarui saat ada transaksi barang masuk (Inbound).</small>
-                                @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
                     </div>

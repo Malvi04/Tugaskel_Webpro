@@ -1,78 +1,77 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard')
+@section('page_title', 'Dashboard Overview')
+
+@section('page_subtitle')
+Selamat datang kembali, <strong>{{ $user->name }}</strong> ({{ ucfirst($user->role) }} - {{ $user->department->name ?? 'Semua Departemen' }}).
+@endsection
+
+@section('page_actions')
+<span class="badge badge-light-primary p-75 font-small-3 shadow-none">
+    <i class="feather icon-calendar mr-50"></i> {{ now()->translatedFormat('l, d F Y') }}
+</span>
+@endsection
 
 @section('content')
-<div class="content-header row mb-1">
-    <div class="content-header-left col-md-8 col-12 mb-2">
-        <h3 class="content-header-title">Dashboard Overview</h3>
-        <p class="text-muted mb-0">Selamat datang kembali, <strong>{{ $user->name }}</strong> ({{ ucfirst($user->role) }} - {{ $user->department->name ?? 'Semua Departemen' }}).</p>
-    </div>
-    <div class="content-header-right col-md-4 col-12 text-md-right">
-        <span class="badge badge-light-primary p-1">
-            <i class="feather icon-calendar mr-1"></i> {{ now()->translatedFormat('l, d F Y') }}
-        </span>
-    </div>
-</div>
-
 <div class="content-body">
     <!-- Role-based KPI Cards -->
     @if($user->isAdmin() || $user->isOwner())
     <div class="row">
-        <div class="col-xl-3 col-sm-6 col-12">
+        <div class="col-xl-3 col-lg-3 col-sm-6 col-12">
             <div class="card">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h4 class="font-weight-bolder mb-0 text-primary">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</h4>
-                        <p class="card-text text-muted mb-0">Valuasi Total Aset</p>
-                        <small class="text-muted">{{ $totalAssetsCount }} unit aset terdaftar</small>
+                        <span class="text-muted font-small-3 font-weight-bold text-uppercase d-block mb-50">Valuasi Total Aset</span>
+                        <h3 class="font-weight-bolder mb-25 text-primary" style="font-size: 1.55rem; letter-spacing: -0.02em;">Rp {{ number_format($totalAssetValue, 0, ',', '.') }}</h3>
+                        <small class="text-muted"><i class="feather icon-check-circle text-success mr-25"></i>{{ $totalAssetsCount }} unit aset terdaftar</small>
                     </div>
-                    <div class="avatar bg-rgba-primary p-50">
+                    <div class="avatar bg-rgba-primary p-75">
                         <div class="avatar-content"><i class="feather icon-server text-primary font-medium-5"></i></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6 col-12">
+        <div class="col-xl-3 col-lg-3 col-sm-6 col-12">
             <div class="card">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h4 class="font-weight-bolder mb-0 text-success">Rp {{ number_format($totalStockValue, 0, ',', '.') }}</h4>
-                        <p class="card-text text-muted mb-0">Valuasi Stok Barang</p>
-                        <small class="text-muted">{{ $totalItemsCount }} jenis barang BHP</small>
+                        <span class="text-muted font-small-3 font-weight-bold text-uppercase d-block mb-50">Valuasi Stok Barang</span>
+                        <h3 class="font-weight-bolder mb-25 text-success" style="font-size: 1.55rem; letter-spacing: -0.02em;">Rp {{ number_format($totalStockValue, 0, ',', '.') }}</h3>
+                        <small class="text-muted"><i class="feather icon-box text-success mr-25"></i>{{ $totalItemsCount }} jenis barang BHP</small>
                     </div>
-                    <div class="avatar bg-rgba-success p-50">
+                    <div class="avatar bg-rgba-success p-75">
                         <div class="avatar-content"><i class="feather icon-box text-success font-medium-5"></i></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6 col-12">
+        <div class="col-xl-3 col-lg-3 col-sm-6 col-12">
             <div class="card">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h4 class="font-weight-bolder mb-0 {{ $lowStockCount > 0 ? 'text-danger' : 'text-success' }}">{{ $lowStockCount }}</h4>
-                        <p class="card-text text-muted mb-0">Stok Menipis (Warning)</p>
-                        <small class="text-muted">Di bawah batas minimum</small>
+                        <span class="text-muted font-small-3 font-weight-bold text-uppercase d-block mb-50">Stok Menipis (Warning)</span>
+                        <h3 class="font-weight-bolder mb-25 {{ $lowStockCount > 0 ? 'text-danger' : 'text-success' }}" style="font-size: 1.55rem; letter-spacing: -0.02em;">{{ $lowStockCount }}</h3>
+                        <small class="text-muted"><i class="feather icon-alert-triangle {{ $lowStockCount > 0 ? 'text-danger' : 'text-success' }} mr-25"></i>Di bawah batas minimum</small>
                     </div>
-                    <div class="avatar bg-rgba-danger p-50">
+                    <div class="avatar bg-rgba-danger p-75">
                         <div class="avatar-content"><i class="feather icon-alert-triangle text-danger font-medium-5"></i></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-sm-6 col-12">
+        <div class="col-xl-3 col-lg-3 col-sm-6 col-12">
             <div class="card">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h4 class="font-weight-bolder mb-0 text-warning">{{ $totalPendingApprovals }}</h4>
-                        <p class="card-text text-muted mb-0">Antrean Persetujuan</p>
-                        <small class="text-muted">{{ $pendingSOApprovals }} SO, {{ $pendingDisposalApprovals }} Penghapusan</small>
+                        <span class="text-muted font-small-3 font-weight-bold text-uppercase d-block mb-50">Antrean Persetujuan</span>
+                        <h3 class="font-weight-bolder mb-25 text-warning" style="font-size: 1.55rem; letter-spacing: -0.02em;">{{ $totalPendingApprovals }}</h3>
+                        <small class="text-muted"><i class="feather icon-clock text-warning mr-25"></i>{{ $pendingSOApprovals }} SO &bull; {{ $pendingDisposalApprovals }} Hapus</small>
                     </div>
-                    <div class="avatar bg-rgba-warning p-50">
+                    <div class="avatar bg-rgba-warning p-75">
                         <div class="avatar-content"><i class="feather icon-check-square text-warning font-medium-5"></i></div>
                     </div>
                 </div>
@@ -82,25 +81,29 @@
 
     <!-- Charts Row -->
     <div class="row">
-        <div class="col-md-8 col-12">
+        <div class="col-xl-8 col-lg-8 col-12">
             <div class="card">
                 <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                     <h4 class="card-title">Tren Mutasi Masuk (Inbound) vs Keluar (Outbound)</h4>
                     <span class="badge badge-light-secondary">6 Bulan Terakhir</span>
                 </div>
                 <div class="card-body">
-                    <canvas id="mutationChart" height="110"></canvas>
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="mutationChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4 col-12">
+        <div class="col-xl-4 col-lg-4 col-12">
             <div class="card">
                 <div class="card-header border-bottom">
                     <h4 class="card-title">Distribusi Status Aset</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="assetStatusChart" height="220"></canvas>
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="assetStatusChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -114,18 +117,18 @@
             <div class="card bg-gradient-primary text-white">
                 <div class="card-body d-flex justify-content-between align-items-center flex-wrap">
                     <div>
-                        <h4 class="text-white mb-1">Aksi Cepat Staf Operasional</h4>
-                        <p class="mb-0">Ajukan permintaan barang BHP atau pinjam aset operasional kantor dengan mudah.</p>
+                        <h4 class="text-white mb-50 font-weight-bold">Aksi Cepat Staf Operasional</h4>
+                        <p class="mb-0 text-white-50">Ajukan permintaan barang BHP atau pinjam aset operasional kantor dengan mudah.</p>
                     </div>
                     <div class="mt-1">
                         <a href="{{ route('stock.requests.create') }}" class="btn btn-warning mr-1">
-                            <i class="feather icon-shopping-cart mr-1"></i> Ajukan Permintaan Barang
+                            <i class="feather icon-shopping-cart mr-50"></i> Ajukan Permintaan Barang
                         </a>
                         <a href="{{ route('assets.loans.create') }}" class="btn btn-light mr-1">
-                            <i class="feather icon-user-check mr-1"></i> Ajukan Peminjaman Aset
+                            <i class="feather icon-user-check mr-50"></i> Ajukan Peminjaman Aset
                         </a>
                         <a href="{{ route('maintenance.damage-reports.create') }}" class="btn btn-outline-light">
-                            <i class="feather icon-alert-octagon mr-1"></i> Lapor Kerusakan
+                            <i class="feather icon-alert-octagon mr-50"></i> Lapor Kerusakan
                         </a>
                     </div>
                 </div>
@@ -137,7 +140,7 @@
         <!-- My Requests -->
         <div class="col-md-6 col-12">
             <div class="card">
-                <div class="card-header border-bottom d-flex justify-content-between">
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                     <h4 class="card-title">Permintaan Barang Saya (Terkini)</h4>
                     <a href="{{ route('stock.requests.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
                 </div>
@@ -154,7 +157,7 @@
                         <tbody>
                             @forelse($myRequests as $req)
                             <tr>
-                                <td class="font-weight-bold"><a href="{{ route('stock.requests.show', $req->id) }}">{{ $req->request_number }}</a></td>
+                                <td class="font-weight-bold"><a href="{{ route('stock.requests.show', $req->id) }}" class="text-primary">{{ $req->request_number }}</a></td>
                                 <td>{{ ($req->requested_date ?? $req->date ?? $req->created_at)?->format('d/m/Y') ?? '-' }}</td>
                                 <td>{{ $req->lines->count() }} jenis barang</td>
                                 <td>
@@ -175,7 +178,7 @@
         <!-- My Loans -->
         <div class="col-md-6 col-12">
             <div class="card">
-                <div class="card-header border-bottom d-flex justify-content-between">
+                <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                     <h4 class="card-title">Peminjaman Aset Saya</h4>
                     <a href="{{ route('assets.loans.index') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
                 </div>
@@ -192,7 +195,7 @@
                         <tbody>
                             @forelse($myLoans as $loan)
                             <tr>
-                                <td class="font-weight-bold"><a href="{{ route('assets.loans.show', $loan->id) }}">{{ $loan->loan_number }}</a></td>
+                                <td class="font-weight-bold"><a href="{{ route('assets.loans.show', $loan->id) }}" class="text-primary">{{ $loan->loan_number }}</a></td>
                                 <td><strong>{{ $loan->asset->asset_code ?? '-' }}</strong> - {{ $loan->asset->name ?? '-' }}</td>
                                 <td>{{ $loan->expected_return_date ? $loan->expected_return_date->format('d/m/Y') : '-' }}</td>
                                 <td><span class="badge badge-info">{{ $loan->status }}</span></td>
@@ -215,13 +218,13 @@
             <div class="card bg-danger text-white">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h2 class="text-white font-weight-bolder mb-0">{{ $openDamageReportsCount }}</h2>
-                        <h5 class="text-white">Laporan Kerusakan Baru</h5>
+                        <h2 class="text-white font-weight-bolder mb-25">{{ $openDamageReportsCount }}</h2>
+                        <h5 class="text-white font-weight-bold">Laporan Kerusakan Baru</h5>
                         <p class="mb-0 text-white-50">Memerlukan diagnosa dan tindak lanjut teknisi</p>
                     </div>
                     <div>
                         <a href="{{ route('maintenance.damage-reports.index') }}" class="btn btn-white text-danger font-weight-bold">
-                            Tinjau Laporan <i class="feather icon-arrow-right"></i>
+                            Tinjau Laporan <i class="feather icon-arrow-right ml-25"></i>
                         </a>
                     </div>
                 </div>
@@ -231,13 +234,13 @@
             <div class="card bg-warning text-white">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
-                        <h2 class="text-white font-weight-bolder mb-0">{{ $activeTicketsCount }}</h2>
-                        <h5 class="text-white">Tiket Servis Berjalan</h5>
+                        <h2 class="text-white font-weight-bolder mb-25">{{ $activeTicketsCount }}</h2>
+                        <h5 class="text-white font-weight-bold">Tiket Servis Berjalan</h5>
                         <p class="mb-0 text-white-50">Dalam pengerjaan / menunggu sparepart</p>
                     </div>
                     <div>
                         <a href="{{ route('maintenance.tickets.index') }}" class="btn btn-white text-warning font-weight-bold">
-                            Daftar Tiket <i class="feather icon-arrow-right"></i>
+                            Daftar Tiket <i class="feather icon-arrow-right ml-25"></i>
                         </a>
                     </div>
                 </div>
@@ -253,10 +256,10 @@
         <div class="col-md-6 col-12">
             <div class="card">
                 <div class="card-header border-bottom d-flex justify-content-between align-items-center">
-                    <h4 class="card-title text-danger"><i class="feather icon-alert-circle mr-1"></i> Peringatan Stok Minimum</h4>
+                    <h4 class="card-title text-danger"><i class="feather icon-alert-circle mr-50"></i> Peringatan Stok Minimum</h4>
                     @can('admin')
                     <a href="{{ route('stock.inbounds.create') }}" class="btn btn-sm btn-primary">
-                        <i class="feather icon-plus mr-1"></i> Buat Inbound (Restock)
+                        <i class="feather icon-plus mr-25"></i> Buat Inbound (Restock)
                     </a>
                     @endcan
                 </div>
@@ -275,16 +278,16 @@
                             <tr>
                                 <td>
                                     <strong class="text-primary">{{ $lItem->code }}</strong>
-                                    <span class="d-block">{{ $lItem->name }}</span>
+                                    <span class="d-block text-body">{{ $lItem->name }}</span>
                                 </td>
                                 <td class="text-center font-weight-bold text-danger">{{ $lItem->current_stock }} {{ $lItem->unit->name ?? '' }}</td>
                                 <td class="text-center text-muted">{{ $lItem->min_stock }}</td>
                                 <td class="text-center">
-                                    <a href="{{ route('stock.items.show', $lItem->id) }}" class="btn btn-sm btn-outline-info">Detail</a>
+                                    <a href="{{ route('stock.items.show', $lItem->id) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                                 </td>
                             </tr>
                             @empty
-                            <tr><td colspan="4" class="text-center py-3 text-success"><i class="feather icon-check-circle mr-1"></i> Semua stok barang dalam posisi aman di atas batas minimum.</td></tr>
+                            <tr><td colspan="4" class="text-center py-3 text-success"><i class="feather icon-check-circle mr-50"></i> Semua stok barang dalam posisi aman di atas batas minimum.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -312,10 +315,10 @@
                         <tbody>
                             @forelse($recentInbounds as $inb)
                             <tr>
-                                <td class="font-weight-bold"><a href="{{ route('stock.inbounds.show', $inb->id) }}">{{ $inb->document_number }}</a></td>
+                                <td class="font-weight-bold"><a href="{{ route('stock.inbounds.show', $inb->id) }}" class="text-primary">{{ $inb->document_number }}</a></td>
                                 <td>{{ $inb->supplier->name ?? '-' }}</td>
                                 <td>{{ $inb->date?->format('d/m/Y') ?? '-' }}</td>
-                                <td class="text-right font-weight-bold">Rp {{ number_format($inb->total_amount, 0, ',', '.') }}</td>
+                                <td class="text-right font-weight-bold text-dark">Rp {{ number_format($inb->total_amount, 0, ',', '.') }}</td>
                             </tr>
                             @empty
                             <tr><td colspan="4" class="text-center py-3 text-muted">Belum ada transaksi penerimaan barang.</td></tr>
@@ -332,6 +335,7 @@
 
 @push('scripts')
 @if($user->isAdmin() || $user->isOwner())
+<script src="{{ asset('custom-assets/js/chart.umd.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // 1. Mutation Inbound vs Outbound Line Chart
@@ -344,30 +348,63 @@ document.addEventListener('DOMContentLoaded', function() {
                 {
                     label: 'Barang Masuk (Inbound)',
                     data: {!! json_encode($inboundData) !!},
-                    borderColor: '#28c76f',
-                    backgroundColor: 'rgba(40, 199, 111, 0.1)',
-                    borderWidth: 2,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    borderWidth: 2.5,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.4,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
                 },
                 {
                     label: 'Barang Keluar (Outbound)',
                     data: {!! json_encode($outboundData) !!},
-                    borderColor: '#ea5455',
-                    backgroundColor: 'rgba(234, 84, 85, 0.1)',
-                    borderWidth: 2,
+                    borderColor: '#10528b',
+                    backgroundColor: 'rgba(16, 82, 139, 0.12)',
+                    borderWidth: 2.5,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.4,
+                    pointBackgroundColor: '#10528b',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        padding: 16,
+                        font: { family: 'Plus Jakarta Sans', weight: '600', size: 12 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                    titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
+                    bodyFont: { family: 'Plus Jakarta Sans' },
+                    padding: 10,
+                    cornerRadius: 8
+                }
+            },
             scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Plus Jakarta Sans', size: 11 } }
+                },
                 y: {
                     beginAtZero: true,
-                    ticks: { precision: 0 }
+                    grid: { color: 'rgba(226, 232, 240, 0.6)' },
+                    ticks: { precision: 0, font: { family: 'Plus Jakarta Sans', size: 11 } }
                 }
             }
         }
@@ -382,21 +419,38 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 data: {!! json_encode($assetChartData) !!},
                 backgroundColor: [
-                    '#28c76f', // Tersedia (green)
-                    '#7367f0', // Dipinjam (purple)
-                    '#ff9f43', // Dalam Perbaikan (orange)
-                    '#ea5455', // Rusak Berat (red)
-                    '#82868b'  // Dihapuskan (gray)
-                ]
+                    '#10b981', // Tersedia (green)
+                    '#10528b', // Dipinjam (blue #10528b)
+                    '#f59e0b', // Dalam Perbaikan (amber)
+                    '#ef4444', // Rusak Berat (red)
+                    '#94a3b8'  // Dihapuskan (slate gray)
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff',
+                hoverOffset: 4
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: '72%',
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { boxWidth: 12 }
+                    labels: {
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        boxWidth: 8,
+                        padding: 14,
+                        font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                    titleFont: { family: 'Plus Jakarta Sans', weight: '700' },
+                    bodyFont: { family: 'Plus Jakarta Sans' },
+                    padding: 10,
+                    cornerRadius: 8
                 }
             }
         }

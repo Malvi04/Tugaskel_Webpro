@@ -115,7 +115,14 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label for="acquisition_value">Nilai Perolehan / Pembelian (Rp)</label>
-                                <input type="number" step="0.01" name="acquisition_value" id="acquisition_value" class="form-control" value="{{ old('acquisition_value', 0) }}" min="0">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="acquisition_value" class="form-control currency-input @error('acquisition_value') is-invalid @enderror" data-currency-target="acquisition_value_raw" value="{{ old('acquisition_value', 0) }}" placeholder="0">
+                                    <input type="hidden" name="acquisition_value" id="acquisition_value_raw" value="{{ old('acquisition_value', 0) }}">
+                                    @error('acquisition_value')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                             </div>
                         </div>
 

@@ -66,14 +66,28 @@
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label for="estimated_residual_value">Estimasi Nilai Sisa (Rp) <span class="text-danger">*</span></label>
-                                <input type="number" step="0.01" name="estimated_residual_value" id="estimated_residual_value" class="form-control font-weight-bold" value="{{ old('estimated_residual_value', 0) }}" min="0" required>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="estimated_residual_value" class="form-control font-weight-bold currency-input @error('estimated_residual_value') is-invalid @enderror" data-currency-target="estimated_residual_value_raw" value="{{ old('estimated_residual_value', 0) }}" placeholder="0" required>
+                                    <input type="hidden" name="estimated_residual_value" id="estimated_residual_value_raw" value="{{ old('estimated_residual_value', 0) }}">
+                                    @error('estimated_residual_value')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                             </div>
                         </div>
 
                         <div class="col-md-4 col-12">
                             <div class="form-group">
                                 <label for="repair_cost_estimate">Estimasi Biaya Perbaikan jika Dipaksakan (Rp)</label>
-                                <input type="number" step="0.01" name="repair_cost_estimate" id="repair_cost_estimate" class="form-control" value="{{ old('repair_cost_estimate', 0) }}" min="0">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="repair_cost_estimate" class="form-control currency-input @error('repair_cost_estimate') is-invalid @enderror" data-currency-target="repair_cost_estimate_raw" value="{{ old('repair_cost_estimate', 0) }}" placeholder="0">
+                                    <input type="hidden" name="repair_cost_estimate" id="repair_cost_estimate_raw" value="{{ old('repair_cost_estimate', 0) }}">
+                                    @error('repair_cost_estimate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -1,0 +1,98 @@
+@startuml Use_Case_Inventaris
+left to right direction
+skinparam packageStyle rectangle
+title Use Case Diagram - Sistem Inventaris & Manajemen Aset
+
+actor "Pengguna Terautentikasi" as UserBase
+actor "Staff" as Staff
+actor "Teknisi" as Tech
+actor "Admin Gudang" as Admin
+actor "Owner" as Owner
+
+Staff --|> UserBase
+Tech --|> UserBase
+Admin --|> UserBase
+Owner --|> UserBase
+
+rectangle "Sistem Inventaris & Manajemen Aset" {
+  usecase "Scan QR Aset" as UC0
+  usecase "Login / Logout" as UC1
+  usecase "Kelola Profil & Password" as UC2
+  usecase "Dashboard & Notifikasi" as UC3
+
+  package "Master Data" {
+    usecase "Kelola Master Data\n(User, Departemen, Kategori,\nSatuan, Lokasi, Supplier)" as UC4
+  }
+  package "Modul Stok" {
+    usecase "Kelola Katalog Barang" as UC5
+    usecase "Lihat Kartu Stok" as UC6
+    usecase "Catat Barang Masuk" as UC7
+    usecase "Catat Barang Keluar" as UC8
+    usecase "Ajukan Permintaan Barang" as UC9
+    usecase "Verifikasi Permintaan" as UC10
+  }
+  package "Modul Aset" {
+    usecase "Registrasi Aset + QR" as UC11
+    usecase "Ajukan Peminjaman" as UC12
+    usecase "Setujui / Tolak Peminjaman" as UC13
+    usecase "Serah Terima & Pengembalian" as UC14
+    usecase "Mutasi Aset" as UC15
+    usecase "Cetak Berita Acara" as UC16
+  }
+  package "Maintenance & Disposal" {
+    usecase "Laporkan Kerusakan" as UC17
+    usecase "Kelola Tiket Perbaikan" as UC18
+    usecase "Ajukan Penghapusan Aset" as UC19
+  }
+  package "Audit & Approval" {
+    usecase "Stock Opname" as UC20
+    usecase "Approve Stock Opname" as UC21
+    usecase "Approve Penghapusan" as UC22
+    usecase "Lihat Audit Log" as UC23
+  }
+  usecase "Laporan & Ekspor PDF/Excel" as UC24
+}
+
+UserBase --> UC0
+UserBase --> UC1
+UserBase --> UC2
+UserBase --> UC3
+UserBase --> UC6
+UserBase --> UC12
+UserBase --> UC17
+
+Staff --> UC9
+Tech --> UC9
+Tech --> UC18
+Tech --> UC19
+
+Admin --> UC4
+Admin --> UC5
+Admin --> UC7
+Admin --> UC8
+Admin --> UC10
+Admin --> UC11
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC23
+Admin --> UC24
+
+Owner --> UC4
+Owner --> UC21
+Owner --> UC22
+Owner --> UC23
+Owner --> UC24
+
+UC10 ..> UC8 : <<include>>
+UC17 ..> UC18 : <<include>>
+UC8 <.. UC18 : <<extend>>
+UC14 ..> UC16 : <<include>>
+UC15 ..> UC16 : <<include>>
+UC21 ..> UC20 : <<extend>>
+UC22 ..> UC19 : <<extend>>
+UC1 <.. UC3 : <<include>>
+@enduml

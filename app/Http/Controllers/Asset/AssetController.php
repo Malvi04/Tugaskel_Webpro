@@ -60,7 +60,7 @@ class AssetController extends Controller
         }
 
         $assets = $query->paginate(15)->withQueryString();
-        $categories = Category::where('type', 'asset')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
 
@@ -69,7 +69,7 @@ class AssetController extends Controller
 
     public function create(): View
     {
-        $categories = Category::where('type', 'asset')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
         $users = User::orderBy('name')->get();
@@ -107,7 +107,7 @@ class AssetController extends Controller
 
     public function edit(Asset $asset): View
     {
-        $categories = Category::where('type', 'asset')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
         $users = User::orderBy('name')->get();
@@ -161,7 +161,7 @@ class AssetController extends Controller
         }
 
         $assets = $query->orderBy('asset_code')->get();
-        $categories = Category::where('type', 'asset')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
 
         return view('assets.qr-print', compact('assets', 'categories'));
     }

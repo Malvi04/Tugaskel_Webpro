@@ -10,7 +10,7 @@
     <style>
         body {
             font-family: 'Montserrat', sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: linear-gradient(135deg, #0b3b66 0%, #10528b 100%);
             min-height: 100vh;
             padding: 20px 10px;
             display: flex;

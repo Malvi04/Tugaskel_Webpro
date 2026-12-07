@@ -1,36 +1,34 @@
-<nav class="header-navbar navbar-expand-md navbar navbar-with-menu fixed-top navbar-semi-light bg-gradient-x-grey-blue">
+<nav class="header-navbar navbar-expand-lg navbar navbar-with-menu fixed-top navbar-semi-light">
     <div class="navbar-wrapper">
         <div class="navbar-header">
-            <ul class="nav navbar-nav flex-row">
-                <li class="nav-item mobile-menu d-md-none mr-auto">
+            <ul class="nav navbar-nav flex-row align-items-center">
+                <li class="nav-item mobile-menu d-lg-none mr-auto">
                     <a class="nav-link nav-menu-main menu-toggle hidden-xs" href="#">
                         <i class="feather icon-menu font-large-1"></i>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="navbar-brand" href="{{ route('dashboard') }}">
-                        <div class="brand-text d-flex align-items-center">
-                            <i class="feather icon-package mr-1 text-primary font-medium-4"></i>
-                            <span class="font-weight-bold text-primary" style="font-size: 20px; letter-spacing: 1px;">SITOK</span>
-                        </div>
+                    <a class="navbar-brand d-flex align-items-center" href="{{ route('dashboard') }}">
+                        <i class="feather icon-package mr-50 text-primary font-medium-4 brand-logo-icon"></i>
+                        <span class="brand-text font-weight-bold text-primary" style="font-size: 20px; letter-spacing: 0.5px;">SITOK</span>
                     </a>
                 </li>
-                <li class="nav-item d-md-none">
+                <li class="nav-item d-lg-none ml-auto">
                     <a class="nav-link open-navbar-container" data-toggle="collapse" data-target="#navbar-mobile">
-                        <i class="fa fa-ellipsis-v"></i>
+                        <i class="feather icon-more-vertical font-medium-2"></i>
                     </a>
                 </li>
             </ul>
         </div>
         <div class="navbar-container content">
             <div class="collapse navbar-collapse" id="navbar-mobile">
-                <ul class="nav navbar-nav mr-auto float-left">
-                    <li class="nav-item d-none d-md-block">
+                <ul class="nav navbar-nav mr-auto float-left align-items-center">
+                    <li class="nav-item d-none d-lg-block">
                         <a class="nav-link nav-menu-main menu-toggle hidden-xs" href="#">
                             <i class="feather icon-menu"></i>
                         </a>
                     </li>
-                    <li class="nav-item d-none d-md-block ml-1">
+                    <li class="nav-item d-none d-lg-block ml-1">
                         <span class="navbar-text text-muted font-small-3">
                             <i class="feather icon-clock mr-50"></i>{{ now()->translatedFormat('l, d F Y') }}
                         </span>
@@ -41,7 +39,9 @@
                     <!-- Notifications Dropdown -->
                     @php
                         $unreadNotifications = auth()->user()->unreadNotifications()->take(5)->get();
-                        $unreadCount = auth()->user()->unreadNotifications()->count();
+                        $unreadCount = $unreadNotifications->count() < 5
+                            ? $unreadNotifications->count()
+                            : auth()->user()->unreadNotifications()->count();
                     @endphp
                     <li class="dropdown dropdown-notification nav-item">
                         <a class="nav-link nav-link-label" href="#" data-toggle="dropdown">

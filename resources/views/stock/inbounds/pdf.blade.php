@@ -92,9 +92,9 @@
             </td>
             <td style="width: 45%;">
                 <strong>Supplier / Vendor:</strong><br>
-                <strong>{{ $inbound->supplier->name }}</strong><br>
-                PIC: {{ $inbound->supplier->contact_person ?? '-' }} ({{ $inbound->supplier->phone ?? '-' }})<br>
-                Alamat: {{ $inbound->supplier->address ?? '-' }}
+                <strong>{{ $inbound->supplier?->name ?? '-' }}</strong><br>
+                PIC: {{ $inbound->supplier?->contact_person ?? '-' }} ({{ $inbound->supplier?->phone ?? '-' }})<br>
+                Alamat: {{ $inbound->supplier?->address ?? '-' }}
             </td>
         </tr>
     </table>
@@ -137,7 +137,7 @@
             <td>
                 Pengirim / Supplier,<br>
                 <div class="sig-space"></div>
-                ( <strong>{{ $inbound->supplier->contact_person ?? '..................................' }}</strong> )
+                ( <strong>{{ $inbound->supplier?->contact_person ?? '..................................' }}</strong> )
             </td>
             <td>
                 Petugas Gudang Penerima,<br>

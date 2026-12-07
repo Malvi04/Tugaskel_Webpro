@@ -92,7 +92,7 @@
                                        min="0" 
                                        name="lines[{{ $line->id }}][physical_stock]" 
                                        class="form-control form-control-sm text-center font-weight-bold physical-input" 
-                                       value="{{ old("lines.{$line->id}.physical_stock", $line->physical_stock) }}" 
+                                       value="{{ old("lines.{$line->id}.physical_stock", (float) $line->physical_stock) }}" 
                                        required>
                             </td>
                             <td class="text-center">

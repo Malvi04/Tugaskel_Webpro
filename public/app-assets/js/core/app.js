@@ -27,7 +27,7 @@
 
         setTimeout(function () {
             $html.removeClass('loading').addClass('loaded');
-        }, 1200);
+        }, 0);
 
         $.app.menu.init(compactMenu);
 

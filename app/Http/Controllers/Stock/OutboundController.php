@@ -84,6 +84,7 @@ class OutboundController extends Controller
     {
         $outbound->load(['user', 'recipient', 'itemRequest', 'items.item.unit', 'items.item.location']);
         $pdf = Pdf::loadView('stock.outbounds.pdf', compact('outbound'));
-        return $pdf->download("SuratJalan-{$outbound->document_number}.pdf");
+        $safeNumber = str_replace(['/', '\\'], '-', $outbound->document_number);
+        return $pdf->download("SuratJalan-{$safeNumber}.pdf");
     }
 }

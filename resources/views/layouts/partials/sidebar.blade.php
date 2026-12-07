@@ -127,7 +127,7 @@
             </li>
             <li class="nav-item has-sub {{ request()->is('maintenance*') ? 'open' : '' }}">
                 <a href="#">
-                    <i class="feather icon-tool"></i>
+                    <i class="feather icon-settings"></i>
                     <span class="menu-title">Maintenance</span>
                 </a>
                 <ul class="menu-content">

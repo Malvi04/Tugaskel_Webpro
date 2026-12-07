@@ -112,6 +112,7 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('custom-assets/js/html5-qrcode.min.js') }}"></script>
 <script>
     let html5QrCode = null;
 

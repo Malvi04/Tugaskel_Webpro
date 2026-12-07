@@ -40,7 +40,7 @@ class ItemController extends Controller
         }
 
         $items = $query->paginate(15)->withQueryString();
-        $categories = Category::where('type', 'item')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
 
@@ -49,7 +49,7 @@ class ItemController extends Controller
 
     public function create(): View
     {
-        $categories = Category::where('type', 'item')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
 
@@ -66,7 +66,7 @@ class ItemController extends Controller
 
     public function edit(Item $item): View
     {
-        $categories = Category::where('type', 'item')->orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
         $units = Unit::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
 

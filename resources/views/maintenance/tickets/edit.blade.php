@@ -106,7 +106,14 @@
                         <div class="col-md-6 col-12">
                             <div class="form-group">
                                 <label for="total_cost">Biaya Jasa / Eksternal Tambahan (Rp)</label>
-                                <input type="number" step="0.01" name="total_cost" id="total_cost" class="form-control" value="{{ old('total_cost', $ticket->total_cost) }}" min="0">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">Rp</span>
+                                    </div>
+                                    <input type="text" inputmode="decimal" id="total_cost" class="form-control currency-input @error('total_cost') is-invalid @enderror" data-currency-target="total_cost_raw" value="{{ old('total_cost', $ticket->total_cost) }}" placeholder="0">
+                                    <input type="hidden" name="total_cost" id="total_cost_raw" value="{{ old('total_cost', $ticket->total_cost) }}">
+                                    @error('total_cost')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
                                 <small class="text-muted">Biaya suku cadang di atas akan otomatis dihitung dan ditambahkan ke total.</small>
                             </div>
                         </div>
