@@ -22,17 +22,30 @@ class AssetScannerController extends Controller
         // Handle URL formatted codes (e.g. http://localhost:8000/scan/AST-2026-00001)
         if (str_contains($code, '/scan/')) {
             $parts = explode('/scan/', $code);
-            $code = end($parts);
+            $code = trim(explode('?', end($parts))[0], '/');
         }
 
         $asset = Asset::with(['category', 'location', 'department', 'pic', 'activeLoan.user'])
             ->where('asset_code', $code)
+            ->orWhere('serial_number', $code)
             ->first();
+
+        if (!$asset && $code !== '') {
+            $asset = Asset::with(['category', 'location', 'department', 'pic', 'activeLoan.user'])
+                ->where(function ($q) use ($code) {
+                    $q->where('asset_code', 'like', "%{$code}%")
+                      ->orWhere('serial_number', 'like', "%{$code}%")
+                      ->orWhere('name', 'like', "%{$code}%")
+                      ->orWhere('brand_model', 'like', "%{$code}%")
+                      ->orWhereHas('category', fn($c) => $c->where('name', 'like', "%{$code}%"));
+                })
+                ->first();
+        }
 
         if (!$asset) {
             return response()->json([
                 'success' => false,
-                'message' => "Aset dengan kode '{$code}' tidak ditemukan di sistem.",
+                'message' => "Aset dengan kode atau kata kunci '{$code}' tidak ditemukan di sistem.",
             ], 404);
         }
 
@@ -42,7 +55,7 @@ class AssetScannerController extends Controller
                 'id' => $asset->id,
                 'code' => $asset->asset_code,
                 'name' => $asset->name,
-                'category' => $asset->category->name,
+                'category' => $asset->category?->name ?? '-',
                 'brand_model' => $asset->brand_model ?? '-',
                 'location' => $asset->location?->full_location ?? '-',
                 'status' => $asset->status,

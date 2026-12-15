@@ -34,9 +34,9 @@
 
                 <!-- Manual Code Input Fallback -->
                 <div class="mt-2 pt-2 border-top">
-                    <label class="font-small-3 font-weight-bold">Atau Masukkan Kode Aset Manual:</label>
+                    <label class="font-small-3 font-weight-bold">Atau Masukkan Kode / Nama Aset Manual:</label>
                     <div class="input-group">
-                        <input type="text" id="manualCodeInput" class="form-control" placeholder="Contoh: AST-2026-00001">
+                        <input type="text" id="manualCodeInput" class="form-control" placeholder="Contoh: AST-2026-00001 atau Laptop" onkeydown="if(event.key==='Enter'){event.preventDefault();performLookup(this.value);}">
                         <div class="input-group-append">
                             <button class="btn btn-primary" type="button" onclick="performLookup(document.getElementById('manualCodeInput').value)">
                                 <i class="feather icon-search mr-25"></i> Cari Aset
@@ -94,9 +94,14 @@
                     <a href="#" id="btnShow" class="btn btn-outline-primary btn-block text-left">
                         <i class="feather icon-eye mr-50"></i> Buka Halaman Detail & Timeline Aset
                     </a>
+                    <a href="#" id="btnLoan" class="btn btn-outline-success btn-block text-left d-none">
+                        <i class="feather icon-clipboard mr-50"></i> Ajukan Peminjaman Aset Ini
+                    </a>
+                    @if(auth()->user()->isAdmin())
                     <a href="#" id="btnTransfer" class="btn btn-outline-info btn-block text-left">
                         <i class="feather icon-repeat mr-50"></i> Proses Mutasi Lokasi / Penanggung Jawab
                     </a>
+                    @endif
                     <a href="#" id="btnDamage" class="btn btn-outline-danger btn-block text-left">
                         <i class="feather icon-alert-triangle mr-50"></i> Laporkan Kerusakan Aset Ini
                     </a>
@@ -148,16 +153,23 @@
     }
 
     function performLookup(code) {
+        code = (code || '').trim();
         if (!code) return;
 
         hideError();
         document.getElementById('resultCard').classList.add('d-none');
 
-        fetch(`{{ route('assets.scanner.lookup') }}?code=${encodeURIComponent(code)}`, {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        fetch(`{{ route('assets.scanner.lookup') }}`, {
+            method: 'POST',
             headers: {
                 'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
                 'X-Requested-With': 'XMLHttpRequest',
-            }
+            },
+            body: JSON.stringify({ code: code })
         })
         .then(res => res.json())
         .then(data => {
@@ -194,7 +206,19 @@
         }
 
         document.getElementById('btnShow').href = a.routes.show;
-        document.getElementById('btnTransfer').href = a.routes.transfer;
+        const btnLoan = document.getElementById('btnLoan');
+        if (btnLoan) {
+            if (a.status === 'Tersedia') {
+                btnLoan.href = a.routes.loan;
+                btnLoan.classList.remove('d-none');
+            } else {
+                btnLoan.classList.add('d-none');
+            }
+        }
+        const btnTransfer = document.getElementById('btnTransfer');
+        if (btnTransfer) {
+            btnTransfer.href = a.routes.transfer;
+        }
         document.getElementById('btnDamage').href = a.routes.damage;
 
         document.getElementById('resultCard').classList.remove('d-none');

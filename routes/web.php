@@ -126,7 +126,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('assets')->name('assets.')->group(function () {
         // QR Code Scanner UI & Ajax Lookup
         Route::get('scanner', [AssetScannerController::class, 'index'])->name('scanner');
-        Route::post('scanner/lookup', [AssetScannerController::class, 'lookup'])->name('scanner.lookup');
+        Route::match(['get', 'post'], 'scanner/lookup', [AssetScannerController::class, 'lookup'])->name('scanner.lookup');
 
         // QR Print (Admin & Owner)
         Route::get('qr-print', [AssetController::class, 'qrPrint'])->name('qr-print');

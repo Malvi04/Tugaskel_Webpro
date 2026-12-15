@@ -360,6 +360,9 @@ class ComprehensiveFeatureTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('asset.code', $asset->asset_code);
+        $this->actingAs($this->staff)->getJson(route('assets.scanner.lookup', ['code' => 'Laptop']))
+            ->assertOk()
+            ->assertJsonPath('success', true);
         $this->actingAs($this->admin)->postJson(route('assets.scanner.lookup'), ['code' => 'NON-EXISTENT'])
             ->assertNotFound();
 
