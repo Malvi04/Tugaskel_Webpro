@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Asset;
+use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -18,9 +19,9 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping
         $this->categoryId = $categoryId;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
-        $query = Asset::with(['category', 'location', 'department', 'supplier'])->latest();
+        $query = Asset::with(['category', 'location', 'department'])->latest();
 
         if ($this->status) {
             $query->where('status', $this->status);

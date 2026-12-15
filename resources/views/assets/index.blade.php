@@ -50,7 +50,7 @@
                     <div class="col-md-2 col-12 mb-1">
                         <select name="status" class="form-control" onchange="this.form.submit()">
                             <option value="">-- Status Aset --</option>
-                            @foreach(['Tersedia', 'Dipinjam', 'Rusak', 'Dalam Perbaikan', 'Menunggu Disposal', 'Disposed'] as $st)
+                            @foreach(['Tersedia', 'Dipinjam', 'Rusak', 'Rusak Berat', 'Dalam Perbaikan', 'Menunggu Disposal', 'Dihapuskan'] as $st)
                                 <option value="{{ $st }}" {{ request('status') == $st ? 'selected' : '' }}>{{ $st }}</option>
                             @endforeach
                         </select>

@@ -50,7 +50,7 @@ class DamageReportController extends Controller
             $selectedAsset = Asset::find($request->asset_id);
         }
 
-        $assets = Asset::whereNotIn('status', ['Disposed'])->orderBy('name')->get();
+        $assets = Asset::whereNotIn('status', ['Disposed', 'Dihapuskan'])->orderBy('name')->get();
         return view('maintenance.damage_reports.create', compact('assets', 'selectedAsset'));
     }
 

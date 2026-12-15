@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\MaintenanceTicket;
+use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -18,9 +19,9 @@ class MaintenanceCostExport implements FromCollection, WithHeadings, WithMapping
         $this->dateTo = $dateTo;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
-        $query = MaintenanceTicket::with(['asset', 'technician', 'parts.item'])->latest();
+        $query = MaintenanceTicket::with(['asset', 'technician', 'damageReport', 'parts.item'])->latest();
 
         if ($this->dateFrom) {
             $query->whereDate('created_at', '>=', $this->dateFrom);
@@ -59,12 +60,12 @@ class MaintenanceCostExport implements FromCollection, WithHeadings, WithMapping
             $t->asset->asset_code ?? '-',
             $t->asset->name ?? '-',
             $t->technician->name ?? '-',
-            $t->priority,
+            $t->damageReport->urgency ?? '-',
             $t->status,
             $t->cost,
             $partsCost,
             $total,
-            $t->completed_at ? $t->completed_at->format('d/m/Y') : '-',
+            $t->end_date ? $t->end_date->format('d/m/Y') : '-',
         ];
     }
 }

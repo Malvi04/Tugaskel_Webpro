@@ -176,7 +176,7 @@ class AssetService
         return DB::transaction(function () use ($asset, $data, $admin) {
             $lockedAsset = Asset::where('id', $asset->id)->lockForUpdate()->firstOrFail();
 
-            if (in_array($lockedAsset->status, ['Rusak', 'Dalam Perbaikan', 'Disposed'])) {
+            if (in_array($lockedAsset->status, ['Rusak', 'Rusak Berat', 'Dalam Perbaikan', 'Menunggu Disposal', 'Disposed', 'Dihapuskan'])) {
                 throw new Exception("Aset dengan status '{$lockedAsset->status}' tidak dapat dimutasi.");
             }
 

@@ -98,7 +98,7 @@ class Asset extends Model
         return match ($this->status) {
             'Tersedia' => 'badge-success',
             'Dipinjam' => 'badge-info',
-            'Rusak' => 'badge-danger',
+            'Rusak', 'Rusak Berat' => 'badge-danger',
             'Dalam Perbaikan' => 'badge-warning',
             'Menunggu Disposal' => 'badge-secondary',
             'Disposed', 'Dihapuskan' => 'badge-dark',

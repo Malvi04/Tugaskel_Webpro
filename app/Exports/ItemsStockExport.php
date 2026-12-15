@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Item;
+use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -18,7 +19,7 @@ class ItemsStockExport implements FromCollection, WithHeadings, WithMapping
         $this->locationId = $locationId;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
         $query = Item::with(['category', 'unit', 'location'])->orderBy('name');
 

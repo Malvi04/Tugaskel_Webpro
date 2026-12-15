@@ -77,12 +77,12 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('master')->name('master.')->middleware('role:admin,owner')->group(function () {
-        Route::resource('users', UserController::class);
-        Route::resource('departments', DepartmentController::class);
-        Route::resource('categories', CategoryController::class);
-        Route::resource('units', UnitController::class);
-        Route::resource('locations', LocationController::class);
-        Route::resource('suppliers', SupplierController::class);
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('departments', DepartmentController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('units', UnitController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('locations', LocationController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('suppliers', SupplierController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     /*
@@ -92,7 +92,7 @@ Route::middleware('auth')->group(function () {
     */
     Route::prefix('stock')->name('stock.')->group(function () {
         // Items Catalog
-        Route::resource('items', ItemController::class);
+        Route::resource('items', ItemController::class)->except(['show']);
 
         // Stock Card
         Route::get('card', [StockCardController::class, 'index'])->name('card');
@@ -101,11 +101,11 @@ Route::middleware('auth')->group(function () {
         // Inbounds (Admin only)
         Route::middleware('role:admin')->group(function () {
             Route::get('inbounds/{inbound}/pdf', [InboundController::class, 'printPdf'])->name('inbounds.pdf');
-            Route::resource('inbounds', InboundController::class);
+            Route::resource('inbounds', InboundController::class)->only(['index', 'create', 'store', 'show']);
 
             // Outbounds (Admin only)
             Route::get('outbounds/{outbound}/pdf', [OutboundController::class, 'printPdf'])->name('outbounds.pdf');
-            Route::resource('outbounds', OutboundController::class);
+            Route::resource('outbounds', OutboundController::class)->only(['index', 'create', 'store', 'show']);
 
             // Verification of Item Requests
             Route::get('requests/verification', [ItemRequestController::class, 'verification'])->name('requests.verification');
@@ -113,7 +113,9 @@ Route::middleware('auth')->group(function () {
         });
 
         // Item Requests (Staff, Technician, Admin)
-        Route::resource('requests', ItemRequestController::class);
+        Route::resource('requests', ItemRequestController::class)
+            ->only(['index', 'create', 'store', 'show'])
+            ->parameters(['requests' => 'itemRequest']);
     });
 
     /*
@@ -134,10 +136,10 @@ Route::middleware('auth')->group(function () {
         Route::post('loans/{loan}/reject', [AssetLoanController::class, 'reject'])->name('loans.reject')->middleware('role:admin');
         Route::post('loans/{loan}/handover', [AssetLoanController::class, 'handover'])->name('loans.handover')->middleware('role:admin');
         Route::post('loans/{loan}/return', [AssetLoanController::class, 'returnProcess'])->name('loans.return')->middleware('role:admin');
-        Route::resource('loans', AssetLoanController::class);
+        Route::resource('loans', AssetLoanController::class)->only(['index', 'create', 'store', 'show']);
 
         // Transfers / Mutations (Admin only)
-        Route::resource('transfers', AssetTransferController::class)->middleware('role:admin');
+        Route::resource('transfers', AssetTransferController::class)->only(['index', 'create', 'store'])->middleware('role:admin');
 
         // Handover Documents / Berita Acara
         Route::get('handovers/{handover}/pdf', [HandoverController::class, 'printPdf'])->name('handovers.pdf');
@@ -154,15 +156,15 @@ Route::middleware('auth')->group(function () {
     */
     Route::prefix('maintenance')->name('maintenance.')->group(function () {
         // Damage Reports (Staff, Technician, Admin)
-        Route::resource('damage-reports', DamageReportController::class);
+        Route::resource('damage-reports', DamageReportController::class)->only(['index', 'create', 'store', 'show']);
 
         // Maintenance Tickets (Technicians & Admin)
         Route::middleware('role:technician,admin')->group(function () {
-            Route::resource('tickets', MaintenanceTicketController::class);
+            Route::resource('tickets', MaintenanceTicketController::class)->only(['index', 'show', 'edit', 'update']);
         });
 
         // Disposal Proposals (Technicians & Admin propose, Owner approves)
-        Route::resource('disposals', DisposalController::class);
+        Route::resource('disposals', DisposalController::class)->only(['index', 'create', 'store', 'show']);
     });
 
     /*
@@ -177,7 +179,7 @@ Route::middleware('auth')->group(function () {
             Route::post('stock-opnames/{stockOpname}/count', [StockOpnameController::class, 'saveCount'])->name('stock-opnames.save-count');
             Route::post('stock-opnames/{stockOpname}/submit-approval', [StockOpnameController::class, 'submitApproval'])->name('stock-opnames.submit-approval');
             Route::get('stock-opnames/{stockOpname}/pdf', [StockOpnameController::class, 'printPdf'])->name('stock-opnames.pdf');
-            Route::resource('stock-opnames', StockOpnameController::class);
+            Route::resource('stock-opnames', StockOpnameController::class)->only(['index', 'create', 'store', 'show']);
         });
 
         // Owner Approvals (Owner only)

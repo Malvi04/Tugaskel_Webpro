@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\StockMovement;
+use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -20,7 +21,7 @@ class StockMovementsExport implements FromCollection, WithHeadings, WithMapping
         $this->itemId = $itemId;
     }
 
-    public function collection()
+    public function collection(): Enumerable
     {
         $query = StockMovement::with(['item.unit', 'user'])->latest();
 

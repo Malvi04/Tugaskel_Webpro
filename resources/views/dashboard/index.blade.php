@@ -283,7 +283,7 @@ Selamat datang kembali, <strong>{{ $user->name }}</strong> ({{ ucfirst($user->ro
                                 <td class="text-center font-weight-bold text-danger">{{ $lItem->current_stock }} {{ $lItem->unit->name ?? '' }}</td>
                                 <td class="text-center text-muted">{{ $lItem->min_stock }}</td>
                                 <td class="text-center">
-                                    <a href="{{ route('stock.items.show', $lItem->id) }}" class="btn btn-sm btn-outline-primary">Detail</a>
+                                    <a href="{{ route('stock.card', ['item_id' => $lItem->id]) }}" class="btn btn-sm btn-outline-primary">Kartu Stok</a>
                                 </td>
                             </tr>
                             @empty

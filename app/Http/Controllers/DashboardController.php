@@ -36,9 +36,9 @@ class DashboardController extends Controller
 
         // 2. Technician Metrics
         $openDamageReportsCount = DamageReport::where('status', 'Dilaporkan')->count();
-        $activeTicketsCount = MaintenanceTicket::whereIn('status', ['Diagnosa', 'Dalam Pengerjaan', 'Menunggu Sparepart'])->count();
+        $activeTicketsCount = MaintenanceTicket::whereIn('status', ['Dilaporkan', 'Diagnosa', 'Dalam Perbaikan'])->count();
         $myActiveTickets = $user->isTechnician() 
-            ? MaintenanceTicket::with('asset')->where('technician_id', $user->id)->whereIn('status', ['Diagnosa', 'Dalam Pengerjaan'])->take(5)->get()
+            ? MaintenanceTicket::with('asset')->where('technician_id', $user->id)->whereIn('status', ['Dilaporkan', 'Diagnosa', 'Dalam Perbaikan'])->take(5)->get()
             : collect();
 
         // 3. Owner Approval Metrics

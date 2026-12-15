@@ -47,7 +47,7 @@ class DisposalController extends Controller
             $selectedAsset = Asset::find($request->asset_id);
         }
 
-        $assets = Asset::whereNotIn('status', ['Disposed'])->orderBy('name')->get();
+        $assets = Asset::whereNotIn('status', ['Disposed', 'Dihapuskan', 'Menunggu Disposal'])->orderBy('name')->get();
         $proposalNumber = DocumentNumberService::generate('DSP');
 
         return view('maintenance.disposals.create', compact('assets', 'selectedAsset', 'proposalNumber'));

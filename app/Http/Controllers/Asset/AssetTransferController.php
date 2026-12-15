@@ -47,7 +47,7 @@ class AssetTransferController extends Controller
             $selectedAsset = Asset::find($request->asset_id);
         }
 
-        $assets = Asset::whereNotIn('status', ['Rusak', 'Dalam Perbaikan', 'Disposed'])->orderBy('name')->get();
+        $assets = Asset::whereNotIn('status', ['Rusak', 'Rusak Berat', 'Dalam Perbaikan', 'Menunggu Disposal', 'Disposed', 'Dihapuskan'])->orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         $departments = Department::orderBy('name')->get();
         $users = User::orderBy('name')->get();

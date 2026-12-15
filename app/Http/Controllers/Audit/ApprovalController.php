@@ -159,6 +159,11 @@ class ApprovalController extends Controller
                         'rejection_notes' => $notes,
                     ]);
 
+                    if ($disposalProposal->asset && $disposalProposal->asset->status === 'Menunggu Disposal') {
+                        $restoredStatus = $disposalProposal->asset->condition === 'Rusak Berat' ? 'Rusak Berat' : 'Tersedia';
+                        $disposalProposal->asset->update(['status' => $restoredStatus]);
+                    }
+
                     $actionLabel = 'Ditolak';
                 }
 

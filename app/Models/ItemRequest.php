@@ -71,7 +71,7 @@ class ItemRequest extends Model
             'approved' => 'Disetujui',
             'rejected' => 'Ditolak',
             'completed' => 'Selesai (Outbound)',
-            default => $this->status,
+            default => (string) ($this->status ?? '-'),
         };
     }
 
