@@ -1,12 +1,18 @@
 # Dokumentasi UML — Sistem Inventaris & Manajemen Aset
 
-Semua diagram di bawah ini saya buat langsung dari kode proyek: `routes/web.php`, controller, `app/Services`, model, dan migration.
+Dokumen ini berisi 6 jenis diagram UML untuk **Sistem Inventaris & Manajemen Aset**. Penamaan dan alurnya dibuat ringkas serta mudah dibaca agar cocok untuk laporan tugas kuliah, dokumentasi proyek, maupun bahan presentasi.
 
-**Aktor (dari enum `users.role`):** Admin (Admin Gudang), Staff, Technician (Teknisi), dan Owner (Pemilik/Pimpinan).
+**Peran Pengguna (Aktor) dalam Sistem:**
+1. **Staff** — Pegawai yang dapat meminjam aset, meminta barang habis pakai, dan melaporkan kerusakan.
+2. **Teknisi** — Petugas yang menangani diagnosa, perbaikan aset, serta mengajukan penghapusan aset yang rusak berat.
+3. **Admin Gudang** — Pengelola stok barang, peminjaman/mutasi aset, berita acara, dan pelaksanaan stock opname.
+4. **Owner** — Pimpinan yang memantau laporan dan memberikan persetujuan (*approval*) untuk stock opname maupun penghapusan aset.
 
 ---
 
 ## 1. Use Case Diagram
+
+Diagram ini menggambarkan fitur apa saja yang bisa diakses oleh masing-masing peran pengguna.
 
 ```mermaid
 flowchart LR
@@ -18,181 +24,181 @@ flowchart LR
     subgraph SYS["Sistem Inventaris & Manajemen Aset"]
         direction TB
         UC0(("Scan QR Aset"))
-        UC1(("Login / Logout"))
-        UC2(("Kelola Profil & Password"))
+        UC1(("Login & Logout"))
+        UC2(("Kelola Profil"))
         UC3(("Lihat Dashboard & Notifikasi"))
 
         subgraph M["Master Data"]
-            UC4(("Kelola User, Departemen,<br/>Kategori, Satuan, Lokasi, Supplier"))
+            UC4(("Kelola Data Master<br/>User, Dept, Kategori, Lokasi, Supplier"))
         end
 
-        subgraph S["Modul Stok"]
+        subgraph S["Manajemen Stok"]
             UC5(("Kelola Katalog Barang"))
             UC6(("Lihat Kartu Stok"))
-            UC7(("Catat Barang Masuk (Inbound)"))
-            UC8(("Catat Barang Keluar (Outbound)"))
+            UC7(("Catat Barang Masuk"))
+            UC8(("Catat Barang Keluar"))
             UC9(("Ajukan Permintaan Barang"))
             UC10(("Verifikasi Permintaan Barang"))
         end
 
-        subgraph A["Modul Aset"]
-            UC11(("Registrasi Aset + Generate QR"))
+        subgraph A["Manajemen Aset"]
+            UC11(("Registrasi Aset & QR Code"))
             UC12(("Ajukan Peminjaman Aset"))
             UC13(("Setujui / Tolak Peminjaman"))
             UC14(("Serah Terima & Pengembalian"))
-            UC15(("Mutasi Aset"))
-            UC16(("Cetak Berita Acara (PDF)"))
+            UC15(("Mutasi Lokasi / PIC Aset"))
+            UC16(("Cetak Berita Acara"))
         end
 
-        subgraph MT["Maintenance & Disposal"]
-            UC17(("Laporkan Kerusakan"))
-            UC18(("Kelola Tiket Perbaikan"))
+        subgraph MT["Perbaikan & Penghapusan"]
+            UC17(("Laporkan Kerusakan Aset"))
+            UC18(("Proses Tiket Perbaikan"))
             UC19(("Ajukan Penghapusan Aset"))
         end
 
-        subgraph AU["Audit & Approval"]
-            UC20(("Stock Opname"))
-            UC21(("Approve Stock Opname"))
-            UC22(("Approve Penghapusan Aset"))
-            UC23(("Lihat Audit Log"))
+        subgraph AU["Audit & Persetujuan"]
+            UC20(("Lakukan Stock Opname"))
+            UC21(("Setujui Stock Opname"))
+            UC22(("Setujui Penghapusan Aset"))
+            UC23(("Lihat Riwayat Aktivitas"))
         end
 
-        UC24(("Laporan & Ekspor PDF/Excel"))
+        UC24(("Cetak Laporan PDF / Excel"))
     end
 
     Staff --- UC0 & UC1 & UC2 & UC3 & UC6 & UC9 & UC12 & UC17
     Tech  --- UC0 & UC1 & UC3 & UC9 & UC12 & UC17 & UC18 & UC19
-    Admin --- UC4 & UC5 & UC7 & UC8 & UC10 & UC11 & UC13 & UC14 & UC15 & UC16 & UC18 & UC19 & UC20 & UC23 & UC24
+    Admin --- UC4 & UC5 & UC7 & UC8 & UC10 & UC11 & UC13 & UC14 & UC15 & UC18 & UC19 & UC20 & UC23 & UC24
     Owner --- UC4 & UC21 & UC22 & UC23 & UC24
 
     UC10 -. "«include»" .-> UC8
     UC18 -. "«extend» (pakai suku cadang)" .-> UC8
-    UC17 -. "«include» (tiket otomatis)" .-> UC18
+    UC17 -. "«include»" .-> UC18
     UC14 -. "«include»" .-> UC16
     UC15 -. "«include»" .-> UC16
     UC20 -. "«include»" .-> UC21
 ```
 
-> [!NOTE]
-> Semua aktor yang sudah login (Staff, Teknisi, Admin Gudang, Owner) dapat mengakses UC0–UC3 serta melihat kartu stok (UC6), mengajukan peminjaman (UC12), dan melaporkan kerusakan (UC17). Supaya diagram tidak terlalu padat, garis umum hanya digambar dari Staff dan Teknisi. Pembagian hak akses mengikuti middleware `role:` di `routes/web.php`.
+> [!TIP]
+> **Catatan baca:** Fitur umum seperti Login, Kelola Profil, Dashboard, Scan QR, Lihat Kartu Stok, Ajukan Peminjaman, dan Lapor Kerusakan bisa dipakai oleh semua peran yang sudah login. Garisnya hanya ditarik dari Staff/Teknisi agar diagram tetap rapi.
 
 ---
 
 ## 2. Activity Diagram
 
-### 2.1 Login
+Activity diagram menunjukkan alur langkah demi langkah dari proses bisnis utama, lengkap dengan pembagian tugas tiap pihak (*swimlane*).
+
+### 2.1 Proses Login
 
 ```mermaid
 flowchart TD
-    S((●)) --> A[Buka halaman /login]
-    A --> B[Isi email & password]
-    B --> C{Validasi kredensial<br/>Auth::attempt}
-    C -- Gagal --> E[Tampilkan pesan error] --> B
-    C -- Berhasil --> D{is_active?}
-    D -- Tidak --> F[Logout paksa +<br/>pesan akun nonaktif] --> B
-    D -- Ya --> G[Regenerate session +<br/>AuditService::log] --> H[Redirect ke Dashboard] --> X((◉))
+    S((●)) --> A[Buka halaman login]
+    A --> B[Masukkan email dan password]
+    B --> C{Kredensial valid?}
+    C -- Tidak --> E[Tampilkan pesan login gagal] --> B
+    C -- Ya --> D{Status akun aktif?}
+    D -- Tidak --> F[Tolak akses & tampilkan<br/>pesan akun nonaktif] --> B
+    D -- Ya --> G[Buat sesi login & catat log] --> H[Masuk ke halaman Dashboard] --> X((◉))
 ```
 
-### 2.2 Permintaan Barang → Verifikasi → Barang Keluar
+### 2.2 Permintaan Barang sampai Barang Keluar
 
 ```mermaid
 flowchart TD
     subgraph PEMOHON["Staff / Teknisi"]
-        S((●)) --> A1[Buka form permintaan]
-        A1 --> A2[Pilih barang & jumlah,<br/>isi tujuan]
-        A2 --> A3[Kirim permintaan]
-        R1[Terima notifikasi DITOLAK] --> X1((◉))
-        R2[Terima notifikasi SELESAI] --> X2((◉))
+        S((●)) --> A1[Buka menu Permintaan Barang]
+        A1 --> A2[Pilih barang, jumlah, dan tujuan]
+        A2 --> A3[Kirim pengajuan]
+        R1[Terima notifikasi ditolak] --> X1((◉))
+        R2[Terima notifikasi barang siap diambil] --> X2((◉))
     end
     subgraph SISTEM["Sistem"]
-        B1[Generate nomor REQ<br/>status = pending]
-        B2[Buat Outbound<br/>StockService::recordOutbound]
-        B3{Stok cukup?}
-        B4[Kurangi current_stock<br/>+ catat StockMovement 'out']
-        B5{Stok < min_stock?}
-        B6[Kirim LowStockAlert ke Admin]
-        B7[status = completed]
-        B8[Rollback transaksi]
+        B1[Simpan pengajuan dengan status Menunggu]
+        B2{Stok barang mencukupi?}
+        B3[Kurangi stok & catat mutasi keluar]
+        B4{Stok di bawah batas minimum?}
+        B5[Kirim peringatan stok menipis ke Admin]
+        B6[Ubah status permintaan menjadi Selesai]
+        B7[Batalkan proses & tampilkan pesan stok kurang]
     end
     subgraph ADMIN["Admin Gudang"]
-        C1[Buka halaman verifikasi]
-        C2{Setujui?}
-        C3[Isi alasan penolakan<br/>status = rejected]
-        C4[Tentukan qty disetujui]
-        C5[Lihat pesan error]
+        C1[Periksa daftar permintaan masuk]
+        C2{Setujui permintaan?}
+        C3[Tulis alasan penolakan]
+        C4[Tentukan jumlah yang disetujui]
     end
     A3 --> B1 --> C1 --> C2
     C2 -- Tolak --> C3 --> R1
-    C2 -- Setujui --> C4 --> B2 --> B3
-    B3 -- Tidak --> B8 --> C5
-    B3 -- Ya --> B4 --> B5
-    B5 -- Ya --> B6 --> B7
-    B5 -- Tidak --> B7
-    B7 --> R2
+    C2 -- Setuju --> C4 --> B2
+    B2 -- Tidak --> B7 --> C1
+    B2 -- Ya --> B3 --> B4
+    B4 -- Ya --> B5 --> B6
+    B4 -- Tidak --> B6
+    B6 --> R2
 ```
 
-### 2.3 Peminjaman Aset (Pengajuan → Serah Terima → Pengembalian)
+### 2.3 Peminjaman dan Pengembalian Aset
 
 ```mermaid
 flowchart TD
-    subgraph PEMINJAM["Peminjam (Staff/Teknisi)"]
-        S((●)) --> P1[Pilih aset berstatus Tersedia]
-        P1 --> P2[Isi tanggal pinjam, rencana kembali, tujuan]
-        P2 --> P3[Ajukan peminjaman]
-        P4[Terima notifikasi ditolak] --> X1((◉))
+    subgraph PEMINJAM["Peminjam (Staff / Teknisi)"]
+        S((●)) --> P1[Pilih aset yang berstatus Tersedia]
+        P1 --> P2[Isi tanggal pinjam, rencana kembali, & keperluan]
+        P2 --> P3[Kirim pengajuan pinjam]
+        P4[Terima notifikasi penolakan] --> X1((◉))
         P5[Ambil aset di gudang]
-        P6[Kembalikan aset]
+        P6[Kembalikan aset ke gudang]
     end
     subgraph SISTEM["Sistem"]
-        Q0{Aset Tersedia?}
-        Q1[Buat AssetLoan LND<br/>status = Diajukan]
-        Q2[Asset.status = Dipinjam<br/>Loan.status = Dipinjam]
-        Q3[Buat Berita Acara 'loan']
-        Q4[Asset.status = Tersedia, update kondisi<br/>Loan.status = Dikembalikan]
-        Q5[Buat Berita Acara 'return']
-        QE[Tampilkan error]
+        Q0{Aset masih tersedia?}
+        Q1[Simpan peminjaman berstatus Diajukan]
+        Q2[Ubah status aset & pinjaman jadi Dipinjam]
+        Q3[Buat Berita Acara Serah Terima]
+        Q4[Ubah status aset jadi Tersedia & catat kondisi]
+        Q5[Buat Berita Acara Pengembalian]
+        QE[Tampilkan peringatan aset tidak tersedia]
     end
     subgraph ADMIN["Admin Gudang"]
-        A1{Setujui?}
-        A2[Loan.status = Ditolak + catatan]
-        A3[Loan.status = Disetujui]
-        A4[Proses serah terima]
-        A5[Verifikasi kondisi aset]
+        A1{Setujui peminjaman?}
+        A2[Tolak pengajuan & beri catatan]
+        A3[Setujui pengajuan]
+        A4[Lakukan serah terima aset]
+        A5[Periksa kondisi fisik aset]
     end
     P3 --> Q0
     Q0 -- Tidak --> QE --> P1
     Q0 -- Ya --> Q1 --> A1
     A1 -- Tolak --> A2 --> P4
-    A1 -- Setujui --> A3 --> P5 --> A4 --> Q2 --> Q3 --> P6 --> A5 --> Q4 --> Q5 --> X2((◉))
+    A1 -- Setuju --> A3 --> P5 --> A4 --> Q2 --> Q3 --> P6 --> A5 --> Q4 --> Q5 --> X2((◉))
 ```
 
-### 2.4 Laporan Kerusakan → Perbaikan → Penghapusan
+### 2.4 Pelaporan Kerusakan, Perbaikan, hingga Penghapusan Aset
 
 ```mermaid
 flowchart TD
-    subgraph PELAPOR["Staff / Teknisi / Admin"]
-        S((●)) --> L1[Pilih aset & isi urgensi,<br/>deskripsi, foto]
+    subgraph PELAPOR["Pelapor"]
+        S((●)) --> L1[Pilih aset, tingkat urgensi,<br/>deskripsi, & foto kerusakan]
         L1 --> L2[Kirim laporan kerusakan]
     end
     subgraph SISTEM["Sistem"]
-        M1[Asset.status = Rusak<br/>kondisi = Rusak Berat jika Tinggi,<br/>selain itu Rusak Ringan]
-        M2[Buat DamageReport DMG<br/>+ MaintenanceTicket MTC otomatis]
-        M3[Asset.status = Dalam Perbaikan]
-        M4[Catat MaintenancePart +<br/>Outbound suku cadang]
-        M5[Asset = Tersedia, kondisi Baik<br/>DamageReport = Selesai]
-        M6[Asset = Rusak, kondisi Rusak Berat]
-        M7[Asset = Dihapuskan]
+        M1[Ubah status aset menjadi Rusak]
+        M2[Buat Laporan Kerusakan & Tiket Perbaikan]
+        M3[Ubah status aset jadi Dalam Perbaikan]
+        M4[Catat pemakaian suku cadang & kurangi stok]
+        M5[Kembalikan status aset jadi Tersedia]
+        M6[Tandai aset sebagai Rusak Berat]
+        M7[Ubah status aset menjadi Dihapuskan]
     end
     subgraph TEKNISI["Teknisi / Admin"]
-        T1[Diagnosa]
-        T2[Mulai perbaikan]
-        T3{Pakai suku cadang?}
-        T4{Bisa diperbaiki?}
-        T5[Ajukan Proposal Penghapusan]
+        T1[Lakukan diagnosa kerusakan]
+        T2[Mulai perbaikan aset]
+        T3{Perlu suku cadang?}
+        T4{Berhasil diperbaiki?}
+        T5[Ajukan proposal penghapusan aset]
     end
     subgraph OWNER["Owner"]
         O1{Setujui penghapusan?}
-        O2[Proposal Ditolak]
+        O2[Tolak proposal & beri catatan]
     end
     L2 --> M1 --> M2 --> T1 --> T2 --> M3 --> T3
     T3 -- Ya --> M4 --> T4
@@ -203,323 +209,286 @@ flowchart TD
     O1 -- Tidak --> O2 --> X3((◉))
 ```
 
-### 2.5 Stock Opname
+### 2.5 Pelaksanaan Stock Opname
 
 ```mermaid
 flowchart TD
     subgraph ADMIN["Admin Gudang"]
-        S((●)) --> A1[Buat sesi SO<br/>pilih lokasi / kategori]
-        A2[Input stok fisik per barang]
-        A3[Ajukan ke Owner]
+        S((●)) --> A1[Buat sesi Stock Opname baru]
+        A2[Hitung fisik barang di gudang & input hasilnya]
+        A3[Ajukan hasil opname ke Owner]
     end
     subgraph SISTEM["Sistem"]
-        B1[Snapshot system_stock<br/>status = Draft]
-        B2[Hitung selisih & nilai selisih<br/>status = Selesai Hitung]
-        B3[status = Menunggu Approval<br/>notifikasi Owner]
-        B4[adjustStock tiap baris yang selisih<br/>StockMovement adjustment_in/out]
-        B5[status = Disetujui]
-        B6[status = Ditolak]
-        B7[Simpan Approval + AuditLog<br/>notifikasi pembuat SO]
+        B1[Catat stok sistem saat ini sebagai pembanding]
+        B2[Hitung selisih fisik vs sistem]
+        B3[Ubah status menjadi Menunggu Approval]
+        B4[Sesuaikan stok barang sesuai hasil hitung fisik]
+        B5[Tandai opname Disetujui]
+        B6[Tandai opname Ditolak]
     end
     subgraph OWNER["Owner"]
-        O1{Setujui?}
+        O1{Setujui hasil opname?}
     end
     A1 --> B1 --> A2 --> B2 --> A3 --> B3 --> O1
-    O1 -- Ya --> B4 --> B5 --> B7
-    O1 -- Tidak --> B6 --> B7
-    B7 --> X((◉))
+    O1 -- Ya --> B4 --> B5 --> X1((◉))
+    O1 -- Tidak --> B6 --> X2((◉))
 ```
 
 ---
 
 ## 3. Sequence Diagram
 
-### 3.1 Login
+Sequence diagram menggambarkan urutan interaksi pesan antara pengguna, antarmuka, logika sistem, dan database.
+
+### 3.1 Sequence Login
 
 ```mermaid
 sequenceDiagram
-    actor U as User
-    participant V as login.blade
-    participant AC as AuthController
-    participant Auth as Auth (Guard)
-    participant AS as AuditService
+    actor U as Pengguna
+    participant UI as Halaman Login
+    participant S as Sistem Auth
     participant DB as Database
 
-    U->>V: Buka /login
-    U->>AC: POST /login (email, password)
-    AC->>Auth: attempt(credentials, remember)
-    Auth->>DB: SELECT user WHERE email
-    DB-->>Auth: user
-    alt Kredensial salah
-        Auth-->>AC: false
-        AC-->>U: back() + error
-    else Kredensial benar
-        Auth-->>AC: true
-        alt is_active = false
-            AC->>Auth: logout()
-            AC-->>U: back() + "Akun nonaktif"
-        else aktif
-            AC->>AS: log('user_login')
-            AS->>DB: INSERT audit_logs
-            AC-->>U: redirect /dashboard
+    U->>UI: Buka halaman login
+    U->>UI: Isi email & password lalu klik Masuk
+    UI->>S: Kirim data login
+    S->>DB: Cari data user berdasarkan email
+    DB-->>S: Data user ditemukan / kosong
+    alt Email atau password salah
+        S-->>UI: Kembalikan pesan error
+        UI-->>U: Tampilkan "Email atau password salah"
+    else Kredensial cocok
+        alt Akun tidak aktif
+            S-->>UI: Tolak login
+            UI-->>U: Tampilkan "Akun dinonaktifkan"
+        else Akun aktif
+            S->>DB: Simpan riwayat aktivitas login
+            S-->>UI: Arahkan ke Dashboard
+            UI-->>U: Tampilkan halaman Dashboard
         end
     end
 ```
 
-### 3.2 Verifikasi Permintaan Barang (Approve → Outbound)
+### 3.2 Sequence Verifikasi Permintaan Barang
 
 ```mermaid
 sequenceDiagram
-    actor Adm as Admin
-    participant IRC as ItemRequestController
-    participant SS as StockService
-    participant DNS as DocumentNumberService
-    participant IT as Item
-    participant SM as StockMovement
-    participant N as Notification
-    participant AS as AuditService
+    actor Adm as Admin Gudang
+    participant UI as Halaman Verifikasi
+    participant Sys as Sistem Stok
+    participant DB as Database
+    participant Notif as Notifikasi
 
-    Adm->>IRC: POST /stock/requests/{id}/verify (action=approve, lines)
-    activate IRC
-    IRC->>IRC: DB::transaction()
-    loop tiap ItemRequestLine
-        IRC->>IRC: update quantity_approved
-    end
-    IRC->>SS: recordOutbound(data, items, admin)
-    activate SS
-    SS->>DNS: generate('OUT')
-    DNS-->>SS: OUT-xxxx
-    SS->>SS: Outbound::create()
-    loop tiap barang
-        SS->>IT: lockForUpdate()
-        alt stok < qty
-            SS-->>IRC: throw Exception (stok tidak cukup)
-            IRC-->>Adm: back() + error (rollback)
-        else stok cukup
-            SS->>IT: current_stock -= qty
-            SS->>SM: create(type='out', before, after)
-            opt isLowStock()
-                SS->>N: send LowStockAlert ke Admin
-            end
+    Adm->>UI: Pilih "Setujui" & isi jumlah disetujui
+    UI->>Sys: Proses persetujuan permintaan
+    Sys->>DB: Periksa ketersediaan stok tiap barang
+    alt Stok tidak mencukupi
+        DB-->>Sys: Jumlah stok kurang
+        Sys-->>UI: Batalkan transaksi & kirim pesan error
+        UI-->>Adm: Tampilkan peringatan stok kurang
+    else Stok mencukupi
+        Sys->>DB: Simpan dokumen Barang Keluar (Outbound)
+        Sys->>DB: Kurangi stok & catat Kartu Stok
+        opt Stok di bawah minimum
+            Sys->>Notif: Kirim peringatan stok menipis ke Admin
         end
+        Sys->>DB: Ubah status permintaan jadi Selesai
+        Sys->>Notif: Beritahu pemohon barang sudah diproses
+        Sys-->>UI: Proses berhasil
+        UI-->>Adm: Tampilkan notifikasi sukses
     end
-    SS->>AS: log('outbound_created')
-    SS-->>IRC: Outbound
-    deactivate SS
-    IRC->>IRC: ItemRequest.status = completed
-    IRC->>N: notify pemohon (Selesai Diproses)
-    IRC->>AS: log('item_request_approved_and_outbound')
-    IRC-->>Adm: redirect verification + success
-    deactivate IRC
 ```
 
-### 3.3 Siklus Peminjaman Aset
+### 3.3 Sequence Peminjaman & Pengembalian Aset
 
 ```mermaid
 sequenceDiagram
     actor P as Peminjam
-    actor Adm as Admin
-    participant LC as AssetLoanController
-    participant AsS as AssetService
-    participant A as Asset
-    participant L as AssetLoan
-    participant HD as HandoverDocument
-    participant N as Notification
+    actor Adm as Admin Gudang
+    participant Sys as Sistem Aset
+    participant DB as Database
+    participant Notif as Notifikasi
 
-    P->>LC: POST /assets/loans (asset_id, tanggal, tujuan)
-    LC->>AsS: requestLoan(asset, data, user)
-    AsS->>A: cek status == Tersedia
-    AsS->>L: create(status=Diajukan, LND-xxx)
-    LC-->>P: redirect detail peminjaman
+    P->>Sys: Ajukan peminjaman aset (tanggal & keperluan)
+    Sys->>DB: Cek apakah aset berstatus Tersedia
+    Sys->>DB: Simpan pengajuan (status: Diajukan)
+    Sys-->>P: Tampilkan detail pengajuan
 
-    Adm->>LC: POST /assets/loans/{id}/approve
-    LC->>L: update(status=Disetujui, approved_by)
-    LC->>N: notify peminjam (Disetujui)
+    Adm->>Sys: Setujui pengajuan peminjaman
+    Sys->>DB: Ubah status menjadi Disetujui
+    Sys->>Notif: Kirim notifikasi disetujui ke Peminjam
 
-    Adm->>LC: POST /assets/loans/{id}/handover
-    LC->>AsS: handoverLoan(loan, admin)
-    AsS->>A: lockForUpdate, status=Dipinjam
-    AsS->>L: status=Dipinjam, handover_by
-    AsS->>HD: create(type=loan, BA-xxx)
-    LC-->>Adm: redirect Berita Acara
+    Adm->>Sys: Proses serah terima barang
+    Sys->>DB: Ubah status aset & pinjaman jadi Dipinjam
+    Sys->>DB: Buat Berita Acara Serah Terima
+    Sys-->>Adm: Tampilkan Berita Acara (siap cetak)
 
-    P->>Adm: Mengembalikan aset fisik
-    Adm->>LC: POST /assets/loans/{id}/return (condition, notes)
-    LC->>AsS: returnLoan(loan, admin, condition)
-    AsS->>A: status=Tersedia, condition
-    AsS->>L: status=Dikembalikan, actual_return_date
-    AsS->>HD: create(type=return, BA-xxx)
-    LC-->>Adm: redirect Berita Acara
+    P->>Adm: Kembalikan aset fisik ke gudang
+    Adm->>Sys: Input kondisi aset & konfirmasi pengembalian
+    Sys->>DB: Kembalikan status aset jadi Tersedia
+    Sys->>DB: Ubah status pinjaman jadi Dikembalikan
+    Sys->>DB: Buat Berita Acara Pengembalian
+    Sys-->>Adm: Tampilkan Berita Acara Pengembalian
 ```
 
-### 3.4 Laporan Kerusakan & Update Tiket Perbaikan
+### 3.4 Sequence Laporan Kerusakan & Perbaikan
 
 ```mermaid
 sequenceDiagram
     actor R as Pelapor
     actor T as Teknisi
-    participant DRC as DamageReportController
-    participant MTC as MaintenanceTicketController
-    participant A as Asset
-    participant DR as DamageReport
-    participant MT as MaintenanceTicket
-    participant SS as StockService
+    participant Sys as Sistem Maintenance
+    participant DB as Database
 
-    R->>DRC: POST /maintenance/damage-reports
-    DRC->>A: lockForUpdate, status=Rusak, condition
-    DRC->>DR: create(DMG-xxx, status=Dilaporkan)
-    DRC->>MT: create(MTC-xxx, status=Dilaporkan)
-    DRC-->>R: redirect detail laporan
+    R->>Sys: Kirim laporan kerusakan aset + foto
+    Sys->>DB: Ubah status aset menjadi Rusak
+    Sys->>DB: Simpan Laporan Kerusakan & Tiket Perbaikan
+    Sys-->>R: Tampilkan nomor tiket perbaikan
 
-    T->>MTC: PUT /maintenance/tickets/{id} (status, diagnosis, parts)
-    MTC->>A: lockForUpdate()
-    alt status = Dalam Perbaikan
-        MTC->>A: status = Dalam Perbaikan
-    else status = Selesai
-        MTC->>A: status = Tersedia, condition = Baik
-    else Tidak Dapat Diperbaiki
-        MTC->>A: status = Rusak, condition = Rusak Berat
+    T->>Sys: Update diagnosa & mulai perbaikan
+    Sys->>DB: Ubah status aset menjadi Dalam Perbaikan
+    opt Menggunakan suku cadang dari gudang
+        Sys->>DB: Catat pemakaian suku cadang & kurangi stok
     end
-    opt ada suku cadang
-        MTC->>MTC: MaintenancePart::create()
-        MTC->>SS: recordOutbound(maintenance_ticket_id, parts)
+    alt Perbaikan berhasil
+        T->>Sys: Tandai tiket Selesai
+        Sys->>DB: Ubah status aset menjadi Tersedia (Kondisi: Baik)
+    else Tidak dapat diperbaiki
+        T->>Sys: Tandai Tidak Dapat Diperbaiki
+        Sys->>DB: Tetapkan kondisi aset Rusak Berat
     end
-    MTC->>MT: update(total_cost, status, dates)
-    MTC->>DR: status = Selesai / Diproses
-    MTC-->>T: redirect detail tiket
+    Sys-->>T: Tampilkan ringkasan biaya & status tiket
 ```
 
-### 3.5 Approval Stock Opname oleh Owner
+### 3.5 Sequence Approval Stock Opname oleh Owner
 
 ```mermaid
 sequenceDiagram
-    actor Adm as Admin
+    actor Adm as Admin Gudang
     actor O as Owner
-    participant SOC as StockOpnameController
-    participant AC as ApprovalController
-    participant SO as StockOpname
-    participant SS as StockService
-    participant AP as Approval
-    participant N as Notification
+    participant Sys as Sistem Audit
+    participant DB as Database
+    participant Notif as Notifikasi
 
-    Adm->>SOC: POST /audit/stock-opnames (periode, lokasi, kategori)
-    SOC->>SO: create(status=Draft) + lines(system_stock)
-    Adm->>SOC: POST /audit/stock-opnames/{id}/count (physical_stock[])
-    SOC->>SO: hitung difference, status=Selesai Hitung
-    Adm->>SOC: POST /audit/stock-opnames/{id}/submit-approval
-    SOC->>SO: status=Menunggu Approval
-    SOC->>N: notify semua Owner
+    Adm->>Sys: Buat sesi Stock Opname
+    Sys->>DB: Simpan daftar barang beserta stok sistem
+    Adm->>Sys: Input hasil hitung fisik barang
+    Sys->>DB: Hitung selisih & simpan (status: Selesai Hitung)
+    Adm->>Sys: Ajukan ke Owner untuk persetujuan
+    Sys->>DB: Ubah status menjadi Menunggu Approval
+    Sys->>Notif: Kirim notifikasi ke Owner
 
-    O->>AC: POST /audit/approvals/stock-opname/{id} (action, notes)
-    alt approve
-        loop baris dengan difference ≠ 0
-            AC->>SS: adjustStock(item, physical_stock)
-        end
-        AC->>SO: status=Disetujui
-    else reject
-        AC->>SO: status=Ditolak
+    O->>Sys: Review selisih & pilih Setuju / Tolak
+    alt Disetujui Owner
+        Sys->>DB: Sesuaikan stok barang sesuai hasil hitung fisik
+        Sys->>DB: Catat penyesuaian di Kartu Stok
+        Sys->>DB: Ubah status opname menjadi Disetujui
+    else Ditolak Owner
+        Sys->>DB: Ubah status opname menjadi Ditolak
     end
-    AC->>AP: create(approvable=SO, action)
-    AC->>N: notify pembuat SO
-    AC-->>O: back() + success
+    Sys->>DB: Simpan catatan approval & log audit
+    Sys->>Notif: Beritahu Admin hasil keputusan Owner
+    Sys-->>O: Tampilkan pesan proses selesai
 ```
 
 ---
 
 ## 4. Timing Diagram
 
-> [!NOTE]
-> Mermaid belum punya jenis diagram timing. Karena itu timing diagram disajikan dalam dua bentuk: **tabel garis waktu** di bawah ini, dan **kode PlantUML** di [timing_diagram.puml](file:///c:/Users/ASUS/Desktop/Project_webprog/docs/uml/timing_diagram.puml). Kode PlantUML bisa di-render di plantuml.com atau lewat ekstensi PlantUML di VS Code.
+Timing diagram menunjukkan perubahan status objek seiring berjalannya waktu. Karena Mermaid belum mendukung timing diagram secara bawaan, di sini disajikan dalam bentuk **tabel linimasa**, sedangkan versi diagram grafis standar UML tersedia pada file [timing_diagram.puml](file:///c:/Users/ASUS/Desktop/Project_webprog/docs/uml/timing_diagram.puml).
 
-### 4.1 Skenario Peminjaman Aset (contoh: pinjam 3 hari)
+### 4.1 Linimasa Peminjaman Aset (Contoh: Pinjam Laptop 3 Hari)
 
-| Waktu | t0 (09:00 H) | t1 (10:00 H) | t2 (13:00 H) | t3 (H+3 15:00) | t4 (H+3 15:10) |
+| Waktu | Hari 1 (09:00) | Hari 1 (10:00) | Hari 1 (13:00) | Hari 4 (15:00) | Hari 4 (15:10) |
 |---|---|---|---|---|---|
-| **Peminjam** | Mengajukan | Menunggu | Menerima aset | Mengembalikan | Selesai |
-| **Admin** | Idle | Menyetujui | Serah terima | Verifikasi kondisi | Idle |
-| **AssetLoan.status** | `Diajukan` | `Disetujui` | `Dipinjam` | `Dipinjam` | `Dikembalikan` |
-| **Asset.status** | `Tersedia` | `Tersedia` | `Dipinjam` | `Dipinjam` | `Tersedia` |
-| **HandoverDocument** | – | – | BA *loan* dibuat | – | BA *return* dibuat |
-| **Notifikasi** | – | "Disetujui" ke peminjam | – | – | – |
+| **Peminjam** | Mengajukan pinjam | Menunggu | Mengambil laptop | Mengembalikan | Selesai |
+| **Admin Gudang** | Belum memeriksa | Menyetujui | Serah terima | Cek kondisi | Selesai |
+| **Status Pinjaman** | `Diajukan` | `Disetujui` | `Dipinjam` | `Dipinjam` | `Dikembalikan` |
+| **Status Aset** | `Tersedia` | `Tersedia` | `Dipinjam` | `Dipinjam` | `Tersedia` |
+| **Dokumen** | – | – | Berita Acara Pinjam | – | Berita Acara Kembali |
 
-Batasan waktu: `expected_return_date` ≥ `loan_date`. Kalau sudah lewat tanggal rencana kembali dan aset belum dikembalikan, `AssetLoan::isOverdue()` bernilai **true**.
+> **Aturan waktu:** Jika melewati `tanggal rencana kembali` tetapi status masih `Dipinjam`, sistem otomatis menandai peminjaman sebagai **Terlambat (Overdue)**.
 
-### 4.2 Skenario Perbaikan Aset
+### 4.2 Linimasa Perbaikan Aset (Contoh: Perbaikan Printer)
 
-| Waktu | t0 | t1 | t2 | t3 |
+| Waktu | Hari 1 (Pagi) | Hari 1 (Siang) | Hari 2 | Hari 3 |
 |---|---|---|---|---|
-| **DamageReport.status** | `Dilaporkan` | `Diproses` | `Diproses` | `Selesai` |
-| **MaintenanceTicket.status** | `Dilaporkan` | `Diagnosa` | `Dalam Perbaikan` | `Selesai` |
-| **Asset.status** | `Rusak` | `Rusak` | `Dalam Perbaikan` | `Tersedia` |
-| **Item (suku cadang).current_stock** | 10 | 10 | 8 (outbound 2) | 8 |
+| **Laporan Kerusakan** | `Dilaporkan` | `Diproses` | `Diproses` | `Selesai` |
+| **Tiket Perbaikan** | `Dilaporkan` | `Diagnosa` | `Dalam Perbaikan` | `Selesai` |
+| **Status Aset** | `Rusak` | `Rusak` | `Dalam Perbaikan` | `Tersedia` |
+| **Stok Tinta/Sparepart** | 10 unit | 10 unit | 8 unit *(terpakai 2)* | 8 unit |
 
 ---
 
 ## 5. State Transition Diagram
 
-### 5.1 Status Aset (`assets.status`)
+Diagram ini menggambarkan perubahan status (*state*) pada data-data penting di dalam sistem.
+
+### 5.1 Siklus Hidup Status Aset
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Tersedia : registerAsset()
-    Tersedia --> Dipinjam : handoverLoan()
-    Dipinjam --> Tersedia : returnLoan()
-    Tersedia --> Rusak : Laporan kerusakan
-    Dipinjam --> Rusak : Laporan kerusakan
-    Rusak --> DalamPerbaikan : Tiket = Dalam Perbaikan
-    DalamPerbaikan --> Tersedia : Tiket = Selesai
-    DalamPerbaikan --> RusakBerat : Tidak Dapat Diperbaiki
-    Rusak --> RusakBerat : Tidak Dapat Diperbaiki
-    RusakBerat --> MenungguDisposal : Ajukan penghapusan
-    MenungguDisposal --> Dihapuskan : Owner setuju
-    MenungguDisposal --> RusakBerat : Owner tolak
+    [*] --> Tersedia : Aset didaftarkan
+    Tersedia --> Dipinjam : Diserahterimakan ke peminjam
+    Dipinjam --> Tersedia : Dikembalikan
+    Tersedia --> Rusak : Ada laporan kerusakan
+    Dipinjam --> Rusak : Rusak saat dipinjam
+    Rusak --> DalamPerbaikan : Teknisi mulai memperbaiki
+    DalamPerbaikan --> Tersedia : Perbaikan berhasil
+    DalamPerbaikan --> RusakBerat : Tidak dapat diperbaiki
+    Rusak --> RusakBerat : Tidak dapat diperbaiki
+    RusakBerat --> MenungguDisposal : Diajukan penghapusan
+    MenungguDisposal --> Dihapuskan : Disetujui Owner
+    MenungguDisposal --> RusakBerat : Ditolak Owner
     Dihapuskan --> [*]
 
     DalamPerbaikan : Dalam Perbaikan
-    RusakBerat : Rusak / Rusak Berat
+    RusakBerat : Rusak Berat
     MenungguDisposal : Menunggu Disposal
 ```
 
-### 5.2 Status Peminjaman (`asset_loans.status`)
+### 5.2 Status Peminjaman Aset
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Diajukan : requestLoan()
-    Diajukan --> Disetujui : approve()
-    Diajukan --> Ditolak : reject()
-    Disetujui --> Dipinjam : handover()
-    Dipinjam --> Dikembalikan : returnProcess()
+    [*] --> Diajukan : Staff mengajukan
+    Diajukan --> Disetujui : Admin setuju
+    Diajukan --> Ditolak : Admin tolak
+    Disetujui --> Dipinjam : Serah terima barang
+    Dipinjam --> Dikembalikan : Barang dikembalikan
     Ditolak --> [*]
     Dikembalikan --> [*]
+
     state Dipinjam {
         [*] --> TepatWaktu
-        TepatWaktu --> Terlambat : now > expected_return_date
+        TepatWaktu --> Terlambat : Melewati batas tanggal kembali
     }
 ```
 
-### 5.3 Status Permintaan Barang (`item_requests.status`)
+### 5.3 Status Permintaan Barang Habis Pakai
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending : store()
-    pending --> rejected : verifikasi (reject)
-    pending --> completed : verifikasi (approve) + Outbound
+    [*] --> pending : Permintaan dikirim
+    pending --> rejected : Ditolak Admin
+    pending --> completed : Disetujui & stok dikeluarkan
     rejected --> [*]
     completed --> [*]
 ```
 
-### 5.4 Status Tiket Perbaikan (`maintenance_tickets.status`)
+### 5.4 Status Tiket Perbaikan
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Dilaporkan : DamageReport dibuat
-    Dilaporkan --> Diagnosa
-    Diagnosa --> DalamPerbaikan
-    DalamPerbaikan --> Selesai
-    Diagnosa --> TidakDapatDiperbaiki
-    DalamPerbaikan --> TidakDapatDiperbaiki
+    [*] --> Dilaporkan : Laporan kerusakan masuk
+    Dilaporkan --> Diagnosa : Teknisi mengecek aset
+    Diagnosa --> DalamPerbaikan : Mulai perbaikan
+    DalamPerbaikan --> Selesai : Aset kembali normal
+    Diagnosa --> TidakDapatDiperbaiki : Kerusakan terlalu parah
+    DalamPerbaikan --> TidakDapatDiperbaiki : Gagal diperbaiki
     Selesai --> [*]
-    TidakDapatDiperbaiki --> [*] : (opsional) Proposal Penghapusan
+    TidakDapatDiperbaiki --> [*]
+
     DalamPerbaikan : Dalam Perbaikan
     TidakDapatDiperbaiki : Tidak Dapat Diperbaiki
 ```
@@ -529,17 +498,17 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     state "Stock Opname" as SO {
-        [*] --> Draft : store()
-        Draft --> SelesaiHitung : saveCount()
-        SelesaiHitung --> SelesaiHitung : hitung ulang
-        SelesaiHitung --> MenungguApproval : submitApproval()
-        MenungguApproval --> Disetujui : Owner approve (adjustStock)
-        MenungguApproval --> Ditolak : Owner reject
+        [*] --> Draft : Sesi dibuat
+        Draft --> SelesaiHitung : Input stok fisik
+        SelesaiHitung --> MenungguApproval : Ajukan ke Owner
+        MenungguApproval --> Disetujui : Owner setuju (stok disesuaikan)
+        MenungguApproval --> Ditolak : Owner tolak
     }
-    state "Disposal Proposal" as DP {
-        [*] --> Diajukan_D : store()
-        Diajukan_D --> Disetujui_D : Owner approve
-        Diajukan_D --> Ditolak_D : Owner reject
+
+    state "Proposal Penghapusan" as DP {
+        [*] --> Diajukan_D : Teknisi/Admin mengajukan
+        Diajukan_D --> Disetujui_D : Owner setuju (aset dihapuskan)
+        Diajukan_D --> Ditolak_D : Owner tolak
     }
 ```
 
@@ -547,167 +516,204 @@ stateDiagram-v2
 
 ## 6. Class Diagram
 
+Agar mudah dibaca dan jelas saat dimasukkan ke dalam laporan atau makalah, Class Diagram dibagi menjadi **4 modul utama**.
+
+### 6.1 Modul Pengguna & Data Master
+
 ```mermaid
 classDiagram
     direction LR
-
     class User {
-        +id: bigint
-        +name: string
-        +email: string
-        +password: string
-        +role: enum(admin,staff,technician,owner)
-        +department_id: FK
-        +phone: string
-        +is_active: bool
+        +string name
+        +string email
+        +enum role
+        +bool is_active
         +isAdmin() bool
         +isStaff() bool
         +isTechnician() bool
         +isOwner() bool
     }
-    class Department { +code +name +description }
-    class Category { +code +name +type: enum(item,asset) }
-    class Unit { +code +name }
-    class Location { +code +name +building +room +rack +getFullLocation() }
-    class Supplier { +code +name +contact_person +phone +email +address }
+    class Department {
+        +string code
+        +string name
+    }
+    class Category {
+        +string code
+        +string name
+        +enum type
+    }
+    class Unit {
+        +string code
+        +string name
+    }
+    class Location {
+        +string code
+        +string name
+        +string building
+        +string room
+        +getFullLocation() string
+    }
+    class Supplier {
+        +string code
+        +string name
+        +string phone
+        +string address
+    }
 
+    Department "1" --> "*" User : memiliki
+```
+
+### 6.2 Modul Stok Barang Habis Pakai
+
+```mermaid
+classDiagram
+    direction LR
     class Item {
-        +code +name
-        +min_stock: decimal
-        +current_stock: decimal
-        +price: decimal
+        +string code
+        +string name
+        +decimal min_stock
+        +decimal current_stock
+        +decimal price
         +isLowStock() bool
     }
-    class StockMovement {
-        +type: enum(in,out,adjustment_in,adjustment_out)
-        +quantity +balance_before +balance_after
-        +reference_type +reference_id
+    class Inbound {
+        +string document_number
+        +date date
+        +decimal total_amount
     }
-    class Inbound { +document_number +date +total_amount +notes }
-    class InboundItem { +quantity +unit_price +subtotal }
-    class Outbound { +document_number +date +status +notes }
-    class OutboundItem { +quantity +notes }
+    class InboundItem {
+        +decimal quantity
+        +decimal unit_price
+        +decimal subtotal
+    }
+    class Outbound {
+        +string document_number
+        +date date
+        +enum status
+    }
+    class OutboundItem {
+        +decimal quantity
+    }
     class ItemRequest {
-        +request_number +purpose +requested_date
-        +status: enum(pending,verified,approved,rejected,completed)
-        +verified_at +rejection_reason
+        +string request_number
+        +string purpose
+        +date requested_date
+        +enum status
     }
-    class ItemRequestLine { +quantity_requested +quantity_approved }
-
-    class Asset {
-        +asset_code +name +brand_model +serial_number
-        +acquisition_date +acquisition_value
-        +condition: enum(Baik,Rusak Ringan,Rusak Berat)
-        +status: enum
-        +photo_path +qr_path
-        +isAvailable() bool
-        +getCurrentValue()
+    class ItemRequestLine {
+        +decimal quantity_requested
+        +decimal quantity_approved
     }
-    class AssetLoan {
-        +loan_number +loan_date +expected_return_date
-        +actual_return_date +purpose
-        +status: enum(Diajukan,Disetujui,Ditolak,Dipinjam,Dikembalikan)
-        +isOverdue() bool
-    }
-    class AssetTransfer { +transfer_number +transfer_date +reason }
-    class HandoverDocument { +document_number +document_type: enum(loan,return,transfer) +reference_id +date }
-
-    class DamageReport { +report_number +report_date +urgency +description +status }
-    class MaintenanceTicket {
-        +ticket_number +diagnosis +action_taken +status
-        +start_date +end_date +total_cost
-        +disposal_recommended +disposal_reason
-    }
-    class MaintenancePart { +quantity +unit_price +subtotal }
-    class DisposalProposal {
-        +proposal_number +disposal_method: enum(Jual,Hibah,Musnahkan)
-        +estimated_residual_value +repair_cost_estimate
-        +status +approved_at +executed_at
+    class StockMovement {
+        +enum type
+        +decimal quantity
+        +decimal balance_before
+        +decimal balance_after
     }
 
-    class StockOpname { +opname_number +period_name +start_date +status +approved_at }
-    class StockOpnameLine { +system_stock +physical_stock +difference +total_difference_value +is_adjusted }
-    class Approval { +approvable_type +approvable_id +action: enum(approved,rejected) +notes }
-    class AuditLog { +action +auditable_type +auditable_id +old_values +new_values +ip_address }
-
-    class StockService {
-        +recordInbound(data, items, user) Inbound
-        +recordOutbound(data, items, user) Outbound
-        +adjustStock(item, physical, soNo, user) StockMovement
-        #notifyLowStock(item)
-    }
-    class AssetService {
-        +registerAsset(data, photo, creator) Asset
-        +requestLoan(asset, data, borrower) AssetLoan
-        +handoverLoan(loan, admin) HandoverDocument
-        +returnLoan(loan, admin, condition) HandoverDocument
-        +transferAsset(asset, data, admin) HandoverDocument
-    }
-    class AuditService { +log(action, model, old, new)$ AuditLog }
-    class DocumentNumberService { +generate(type)$ string }
-
-    Department "1" --> "*" User
-    Category "1" --> "*" Item
-    Unit "1" --> "*" Item
-    Location "1" --> "*" Item
-    Category "1" --> "*" Asset
-    Location "1" --> "*" Asset
-    Department "1" --> "*" Asset
-    User "1" --> "*" Asset : PIC
-
-    Item "1" --> "*" StockMovement
-    Supplier "1" --> "*" Inbound
     Inbound "1" *-- "*" InboundItem
     InboundItem "*" --> "1" Item
     Outbound "1" *-- "*" OutboundItem
     OutboundItem "*" --> "1" Item
-    User "1" --> "*" ItemRequest : pemohon
     ItemRequest "1" *-- "*" ItemRequestLine
     ItemRequestLine "*" --> "1" Item
-    ItemRequest "1" --> "0..1" Outbound
-
-    Asset "1" --> "*" AssetLoan
-    User "1" --> "*" AssetLoan : peminjam
-    Asset "1" --> "*" AssetTransfer
-    AssetLoan ..> HandoverDocument : loan/return
-    AssetTransfer ..> HandoverDocument : transfer
-
-    Asset "1" --> "*" DamageReport
-    DamageReport "1" --> "0..1" MaintenanceTicket
-    Asset "1" --> "*" MaintenanceTicket
-    User "1" --> "*" MaintenanceTicket : teknisi
-    MaintenanceTicket "1" *-- "*" MaintenancePart
-    MaintenancePart "*" --> "1" Item
-    MaintenanceTicket "1" --> "0..1" Outbound
-    Asset "1" --> "*" DisposalProposal
-
-    StockOpname "1" *-- "*" StockOpnameLine
-    StockOpnameLine "*" --> "1" Item
-    StockOpname "1" --> "*" Approval : morph
-    DisposalProposal "1" --> "*" Approval : morph
-    User "1" --> "*" AuditLog
-
-    StockService ..> Item
-    StockService ..> StockMovement
-    StockService ..> Inbound
-    StockService ..> Outbound
-    AssetService ..> Asset
-    AssetService ..> AssetLoan
-    AssetService ..> HandoverDocument
-    StockService ..> AuditService
-    AssetService ..> AuditService
-    StockService ..> DocumentNumberService
-    AssetService ..> DocumentNumberService
+    ItemRequest "1" --> "0..1" Outbound : menghasilkan
+    Item "1" --> "*" StockMovement : tercatat di
 ```
 
----
+### 6.3 Modul Aset & Peminjaman
 
-## Temuan dari Kode (perlu dicek)
+```mermaid
+classDiagram
+    direction LR
+    class Asset {
+        +string asset_code
+        +string name
+        +string brand_model
+        +string serial_number
+        +enum condition
+        +enum status
+        +string qr_path
+        +isAvailable() bool
+    }
+    class AssetLoan {
+        +string loan_number
+        +date loan_date
+        +date expected_return_date
+        +date actual_return_date
+        +enum status
+        +isOverdue() bool
+    }
+    class AssetTransfer {
+        +string transfer_number
+        +date transfer_date
+        +string reason
+    }
+    class HandoverDocument {
+        +string document_number
+        +enum document_type
+        +date date
+    }
 
-> [!WARNING]
-> Waktu menyusun state diagram, saya menemukan beberapa nilai status yang dipakai di kode tetapi **tidak ada di enum migration**. Di MySQL mode strict, ini bisa membuat query gagal:
-> - `assets.status = 'Rusak'` dipakai di `DamageReportController::store` dan `MaintenanceTicketController::update`. Enum hanya punya `Rusak Berat`.
-> - `assets.status = 'Menunggu Disposal'` dipakai di `DisposalController::store`, padahal tidak ada di enum.
-> - Pengecekan `'Rusak'` dan `'Disposed'` di `AssetService::transferAsset`, `DamageReportController`, dan `DisposalController` seharusnya memakai `'Dihapuskan'`.
-> - `stock_opnames.approval_notes` di-update oleh `ApprovalController`, tetapi kolom itu tidak ada di migration.
-> - Status `verified` dan `approved` di `item_requests` tidak pernah dipakai; alurnya langsung `pending → completed/rejected`.
+    Asset "1" --> "*" AssetLoan : dipinjam
+    Asset "1" --> "*" AssetTransfer : dimutasi
+    AssetLoan ..> HandoverDocument : cetak BA
+    AssetTransfer ..> HandoverDocument : cetak BA
+```
+
+### 6.4 Modul Maintenance, Disposal & Audit
+
+```mermaid
+classDiagram
+    direction LR
+    class DamageReport {
+        +string report_number
+        +date report_date
+        +enum urgency
+        +enum status
+    }
+    class MaintenanceTicket {
+        +string ticket_number
+        +string diagnosis
+        +string action_taken
+        +decimal total_cost
+        +enum status
+    }
+    class MaintenancePart {
+        +decimal quantity
+        +decimal subtotal
+    }
+    class DisposalProposal {
+        +string proposal_number
+        +enum disposal_method
+        +decimal estimated_residual_value
+        +enum status
+    }
+    class StockOpname {
+        +string opname_number
+        +string period_name
+        +date start_date
+        +enum status
+    }
+    class StockOpnameLine {
+        +decimal system_stock
+        +decimal physical_stock
+        +decimal difference
+    }
+    class Approval {
+        +string approvable_type
+        +enum action
+        +string notes
+    }
+    class AuditLog {
+        +string action
+        +json old_values
+        +json new_values
+    }
+
+    DamageReport "1" --> "0..1" MaintenanceTicket : memicu
+    MaintenanceTicket "1" *-- "*" MaintenancePart
+    StockOpname "1" *-- "*" StockOpnameLine
+    StockOpname "1" --> "*" Approval : disetujui lewat
+    DisposalProposal "1" --> "*" Approval : disetujui lewat
+```
